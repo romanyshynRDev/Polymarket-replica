@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+:root {
+  /*
+    Polymarket-like design tokens.
+    Source: extracted DevTools CSS vars from `root.rtf` + screenshots (refined as we build UI).
+  */
+
+  /* Brand */
+  --pm-brand-500: #1452f0;
+  --pm-brand-600: #1249d8;
+
+  /* Base */
+  --pm-bg: #0b0f14;
+  --pm-surface-1: #0f1620;
+  --pm-surface-2: #111a25;
+  --pm-border: rgba(255, 255, 255, 0.08);
+
+  /* Text */
+  --pm-text: rgba(255, 255, 255, 0.92);
+  --pm-text-secondary: rgba(255, 255, 255, 0.64);
+  --pm-text-tertiary: rgba(255, 255, 255, 0.44);
+
+  /* Semantic */
+  --pm-blue: #1452f0;
+  --pm-green: #34c759;
+  --pm-red: #ff383c;
+
+  /* Layout */
+  --pm-navbar-height: 104px;
+
+  /* Shape & shadow */
+  --pm-radius-lg: 16px;
+  --pm-radius-md: 12px;
+  --pm-shadow-md: 0 8px 16px rgba(0, 0, 0, 0.06);
+  --pm-shadow-card: 0 0 0 1px var(--pm-border), 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+@theme inline {
+  --color-background: var(--pm-bg);
+  --color-foreground: var(--pm-text);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--pm-bg);
+  color: var(--pm-text);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, Segoe UI, Roboto,
+    Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+/* Better-looking default text rendering on macOS. */
+html,
+body {
+  height: 100%;
+}
