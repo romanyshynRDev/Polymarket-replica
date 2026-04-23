@@ -1,0 +1,153 @@
+:root {
+  /*
+    Reference tokens captured from polymarket.com DevTools.
+    Provided by the user (do not hand-edit lightly).
+
+    This file is intended to be imported by `src/app/globals.css`
+    so all `--color-*` / `--brand-*` tokens exist at runtime.
+  */
+
+  --bprogress-color: var(--color-bg-brand);
+  --bprogress-height: 2px;
+  --bprogress-spinner-size: 18px;
+  --bprogress-spinner-animation-duration: 400ms;
+  --bprogress-spinner-border-size: 2px;
+  --bprogress-box-shadow: 0 0 10px var(--color-bg-brand), 0 0 5px var(--color-bg-brand);
+  --bprogress-z-index: 99999;
+  --bprogress-spinner-top: 15px;
+  --bprogress-spinner-bottom: auto;
+  --bprogress-spinner-right: 15px;
+  --bprogress-spinner-left: auto;
+
+  --agentation-color-indigo: #6155f5;
+  --agentation-color-blue: #0088ff;
+  --agentation-color-cyan: #00c3d0;
+  --agentation-color-green: #34c759;
+  --agentation-color-yellow: #ffcc00;
+  --agentation-color-orange: #ff8d28;
+  --agentation-color-red: #ff383c;
+
+  --swiper-theme-color: #007aff;
+
+  --navbar-height: 104px;
+  --expanded-scoreboard-height: 95px;
+
+  --card: #fff;
+  --card-foreground: #030712;
+  --popover: #fff;
+  --popover-foreground: #030712;
+  --primary: #111827;
+  --primary-foreground: #f9fafb;
+  --secondary: #f3f4f6;
+  --secondary-foreground: #111827;
+  --muted: #f3f4f6;
+  --muted-foreground: #6b7280;
+  --accent: #f3f4f6;
+  --accent-foreground: #111827;
+  --destructive: #ef4444;
+  --destructive-foreground: #f9fafb;
+  --border: #e5e7eb;
+  --input: #e5e7eb;
+  --ring: #030712;
+  --radius: 0.7rem;
+  --text: #18181b;
+  --text-disabled: #9f9fa9;
+  --bg-surface: #fff;
+  --bg-surface-hover: #fff;
+
+  --gray-50: #fff;
+  --gray-100: #f4f4f6;
+  --gray-200: #e7e8eb;
+  --gray-300: #dfe0e5;
+  --gray-400: #d7d9df;
+  --gray-500: #a0a3b1;
+  --gray-600: #6b6e7a;
+  --gray-700: #60626c;
+  --gray-800: #565862;
+  --gray-900: #1d1f24;
+
+  --alpha-50: #00000003;
+  --alpha-100: #0000000a;
+  --alpha-200: #00000017;
+  --alpha-300: #0000001f;
+  --alpha-400: #00000026;
+  --alpha-500: #0000005c;
+  --alpha-600: #00000091;
+  --alpha-700: #0000009e;
+  --alpha-800: #000000a6;
+  --alpha-900: #000000e0;
+
+  --alpha-white-50: #ffffff05;
+  --alpha-white-100: #ffffff0d;
+  --alpha-white-200: #ffffff17;
+  --alpha-white-300: #ffffff1c;
+  --alpha-white-400: #ffffff24;
+  --alpha-white-500: #ffffff4a;
+  --alpha-white-600: #ffffff7d;
+  --alpha-white-700: #ffffff8c;
+  --alpha-white-800: #ffffff96;
+  --alpha-white-900: #ffffffeb;
+  --alpha-white-950: #fff;
+
+  --neutral-0: #fff;
+  --neutral-25: #f9fafb;
+  --neutral-50: #f4f5f6;
+  --neutral-100: #e6e8ea;
+  --neutral-200: #caced3;
+  --neutral-300: #aeb4bc;
+  --neutral-400: #939aa5;
+  --neutral-500: #77808d;
+  --neutral-600: #5f6772;
+  --neutral-700: #484e56;
+  --neutral-800: #31353a;
+  --neutral-900: #1a1c1f;
+  --neutral-950: #0e0f11;
+
+  --brand-50: #e7edfd;
+  --brand-100: #c4d3fb;
+  --brand-200: #a1b9f9;
+  --brand-300: #7d9ff6;
+  --brand-400: #4e7df3;
+  --brand-500: #1452f0;
+  --brand-600: #1249d8;
+  --brand-700: #1041c0;
+  --brand-800: #0e39a8;
+  --brand-900: #0c3190;
+
+  --surface-1: var(--neutral-0);
+  --surface-2: var(--neutral-50);
+
+  /* Canonical semantic mappings */
+  --color-background: var(--color-neutral-0);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-bg-brand: var(--color-brand-500);
+  --color-bg-brand-hover: var(--color-brand-600);
+  --color-text-primary: var(--color-neutral-950);
+  --color-text-secondary: var(--color-neutral-500);
+  --color-text-tertiary: var(--color-neutral-300);
+  --color-border: var(--color-neutral-100);
+
+  --shadow-md: 0 8px 16px #0000000f;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --navbar-height: 116px;
+  }
+}
+
+@supports (color: color(display-p3 0 0 0)) {
+  :root {
+    --agentation-color-indigo: color(display-p3 0.38 0.33 0.96);
+    --agentation-color-blue: color(display-p3 0 0.53 1);
+    --agentation-color-cyan: color(display-p3 0 0.76 0.82);
+    --agentation-color-green: color(display-p3 0.2 0.78 0.35);
+    --agentation-color-yellow: color(display-p3 1 0.8 0);
+    --agentation-color-orange: color(display-p3 1 0.55 0.16);
+    --agentation-color-red: color(display-p3 1 0.22 0.24);
+  }
+}
+

@@ -1,39 +1,334 @@
 @import "tailwindcss";
 
 :root {
-  /*
-    Polymarket-like design tokens.
-    Source: extracted DevTools CSS vars from `root.rtf` + screenshots (refined as we build UI).
-  */
+  /* ── Neutral scale ── */
+  --neutral-0: #fff;
+  --neutral-25: #f9fafb;
+  --neutral-50: #f4f5f6;
+  --neutral-100: #e6e8ea;
+  --neutral-200: #caced3;
+  --neutral-300: #aeb4bc;
+  --neutral-400: #939aa5;
+  --neutral-500: #77808d;
+  --neutral-600: #5f6772;
+  --neutral-700: #484e56;
+  --neutral-800: #31353a;
+  --neutral-900: #1a1c1f;
+  --neutral-950: #0e0f11;
 
-  /* Brand */
-  --pm-brand-500: #1452f0;
-  --pm-brand-600: #1249d8;
+  /* ── Brand scale ── */
+  --brand-50: #e7edfd;
+  --brand-100: #c4d3fb;
+  --brand-200: #a1b9f9;
+  --brand-300: #7d9ff6;
+  --brand-400: #4e7df3;
+  --brand-500: #1452f0;
+  --brand-600: #1249d8;
+  --brand-700: #1041c0;
+  --brand-800: #0e39a8;
+  --brand-900: #0c3190;
 
-  /* Base */
-  --pm-bg: #0b0f14;
-  --pm-surface-1: #0f1620;
-  --pm-surface-2: #111a25;
-  --pm-border: rgba(255, 255, 255, 0.08);
+  /* ── Semantic color scales ── */
+  --green-50: #ecf9f1;
+  --green-100: #caefd8;
+  --green-500: #42c772;
+  --green-600: #30a159;
 
-  /* Text */
-  --pm-text: rgba(255, 255, 255, 0.92);
-  --pm-text-secondary: rgba(255, 255, 255, 0.64);
-  --pm-text-tertiary: rgba(255, 255, 255, 0.44);
+  --red-50: #fcebeb;
+  --red-100: #f7c8c8;
+  --red-500: #e23939;
+  --red-600: #c61d1d;
 
-  /* Semantic */
-  --pm-blue: #1452f0;
-  --pm-green: #34c759;
-  --pm-red: #ff383c;
+  --blue-50: #e8eefe;
+  --blue-500: #1652f0;
+  --blue-600: #0c3ec1;
 
-  /* Layout */
-  --pm-navbar-height: 104px;
+  --yellow-50: #fefcea;
+  --yellow-500: #f8d743;
+  --yellow-600: #d4ad16;
 
-  /* Shape & shadow */
-  --pm-radius-lg: 16px;
-  --pm-radius-md: 12px;
-  --pm-shadow-md: 0 8px 16px rgba(0, 0, 0, 0.06);
-  --pm-shadow-card: 0 0 0 1px var(--pm-border), 0 16px 40px rgba(0, 0, 0, 0.45);
+  /* ── Gray scale (from Polymarket reference) ── */
+  --gray-50: #fff;
+  --gray-100: #f4f4f6;
+  --gray-200: #e7e8eb;
+  --gray-300: #dfe0e5;
+  --gray-400: #d7d9df;
+  --gray-500: #a0a3b1;
+  --gray-600: #6b6e7a;
+  --gray-700: #60626c;
+  --gray-800: #565862;
+  --gray-900: #1d1f24;
+
+  /* ── Alpha scale ── */
+  --alpha-50: #00000003;
+  --alpha-100: #0000000a;
+  --alpha-200: #00000017;
+  --alpha-300: #0000001f;
+  --alpha-400: #00000026;
+  --alpha-500: #0000005c;
+  --alpha-600: #00000091;
+  --alpha-700: #0000009e;
+  --alpha-800: #000000a6;
+  --alpha-900: #000000e0;
+
+  /* ── Alpha‑white scale ── */
+  --alpha-white-50: #ffffff05;
+  --alpha-white-100: #ffffff0d;
+  --alpha-white-200: #ffffff17;
+  --alpha-white-300: #ffffff1c;
+  --alpha-white-400: #ffffff24;
+  --alpha-white-500: #ffffff4a;
+  --alpha-white-600: #ffffff7d;
+  --alpha-white-700: #ffffff8c;
+  --alpha-white-800: #ffffff96;
+  --alpha-white-900: #ffffffeb;
+  --alpha-white-950: #fff;
+
+  /* ── Layout ── */
+  --navbar-height: 104px;
+  --expanded-scoreboard-height: 95px;
+  --radius: 0.7rem;
+
+  /* ── Surfaces ── */
+  --surface-1: var(--neutral-0);
+  --surface-2: var(--neutral-50);
+
+  /* ── shadcn‑style canonical tokens ── */
+  --card: #fff;
+  --card-foreground: #030712;
+  --popover: #fff;
+  --popover-foreground: #030712;
+  --primary: #111827;
+  --primary-foreground: #f9fafb;
+  --secondary: #f3f4f6;
+  --secondary-foreground: #111827;
+  --muted: #f3f4f6;
+  --muted-foreground: #6b7280;
+  --accent: #f3f4f6;
+  --accent-foreground: #111827;
+  --destructive: #ef4444;
+  --destructive-foreground: #f9fafb;
+  --border: #e5e7eb;
+  --input: #e5e7eb;
+  --ring: #030712;
+  --text: #18181b;
+  --text-disabled: #9f9fa9;
+  --bg-surface: #fff;
+  --bg-surface-hover: #fff;
+
+  /* ── Semantic aliases (light) ── */
+  --pm-bg: var(--neutral-0);
+  --pm-surface-1: var(--surface-1);
+  --pm-surface-2: var(--surface-2);
+  --pm-border: var(--neutral-100);
+  --pm-border-hover: var(--neutral-200);
+  --pm-border-active: var(--neutral-300);
+
+  --pm-text: var(--neutral-950);
+  --pm-text-secondary: var(--neutral-500);
+  --pm-text-tertiary: var(--neutral-300);
+  --pm-text-disabled: var(--neutral-300);
+  --pm-text-inverse: var(--neutral-0);
+
+  --pm-brand-500: var(--brand-500);
+  --pm-brand-600: var(--brand-600);
+  --pm-blue: var(--brand-500);
+  --pm-green: var(--green-500);
+  --pm-red: var(--red-500);
+
+  /* ── Card ── */
+  --pm-card-bg: var(--neutral-0);
+  --pm-card-fg: #030712;
+
+  /* ── Buttons ── */
+  --pm-btn-primary-bg: var(--brand-500);
+  --pm-btn-primary-bg-hover: var(--brand-600);
+  --pm-btn-primary-text: #fff;
+  --pm-btn-secondary-bg: var(--neutral-100);
+  --pm-btn-secondary-bg-hover: var(--neutral-200);
+  --pm-btn-secondary-text: var(--neutral-950);
+  --pm-btn-ghost-bg: transparent;
+  --pm-btn-ghost-bg-hover: var(--neutral-50);
+
+  /* ── Tabs ── */
+  --pm-tabs-highlight-bg: var(--neutral-100);
+  --pm-tabs-underline-bg: var(--brand-500);
+  --pm-tabs-text: var(--neutral-500);
+  --pm-tabs-text-hover: var(--neutral-950);
+  --pm-tabs-text-active: var(--neutral-950);
+
+  /* ── Badge ── */
+  --pm-badge-bg: var(--neutral-50);
+  --pm-badge-text: var(--neutral-500);
+  --pm-badge-success-bg: var(--green-50);
+  --pm-badge-success-text: var(--green-600);
+  --pm-badge-error-bg: var(--red-50);
+  --pm-badge-error-text: var(--red-600);
+
+  /* ── Misc ── */
+  --pm-skeleton-bg: var(--neutral-50);
+  --pm-input-bg: var(--neutral-50);
+  --pm-popover-bg: var(--neutral-0);
+  --pm-popover-border: var(--neutral-100);
+
+  /* ── Shape & shadow ── */
+  --pm-radius-xs: calc(var(--radius) - 6px);
+  --pm-radius-sm: calc(var(--radius) - 4px);
+  --pm-radius-md: calc(var(--radius) - 2px);
+  --pm-radius-lg: var(--radius);
+  --pm-radius-xl: calc(var(--radius) + 4px);
+  --pm-radius-2xl: 1rem;
+  --pm-shadow-md: 0 8px 16px #0000000f;
+  --pm-shadow-card: 0 0 0 1px var(--pm-border), 0 4px 12px rgba(0, 0, 0, 0.04);
+
+  --pm-navbar-height: var(--navbar-height);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --navbar-height: 116px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* ── Gray scale (dark) ── */
+    --gray-50: #0a0b10;
+    --gray-100: #17181c;
+    --gray-200: #202227;
+    --gray-300: #25262d;
+    --gray-400: #2c2e35;
+    --gray-500: #4e525f;
+    --gray-600: #80838e;
+    --gray-700: #8d909a;
+    --gray-800: #9b9da7;
+    --gray-900: #ecedee;
+
+    /* ── Neutral scale (dark) ── */
+    --neutral-0: #15191d;
+    --neutral-25: #181d21;
+    --neutral-50: #1e2428;
+    --neutral-100: #242b32;
+    --neutral-200: #2e3841;
+    --neutral-300: #586879;
+    --neutral-400: #697d91;
+    --neutral-500: #7b8996;
+    --neutral-600: #97a5b4;
+    --neutral-700: #afbac5;
+    --neutral-800: #bbc4cd;
+    --neutral-900: #d2d8df;
+    --neutral-950: #dee3e7;
+
+    /* ── Brand scale (dark) ── */
+    --brand-50: #132533;
+    --brand-100: #112f45;
+    --brand-200: #103957;
+    --brand-300: #0e446b;
+    --brand-400: #0b568d;
+    --brand-500: #0093fd;
+    --brand-600: #26a3fd;
+    --brand-700: #59b9fe;
+    --brand-800: #8ccefe;
+    --brand-900: #b8e1fe;
+
+    /* ── Semantic color scales (dark) ── */
+    --green-50: #1d3539;
+    --green-100: #234f42;
+    --green-500: #3db468;
+    --green-600: #5fbe82;
+
+    --red-50: #2d2833;
+    --red-100: #4c2a32;
+    --red-500: #cb3131;
+    --red-600: #d05959;
+
+    --blue-50: #1c2f4b;
+    --blue-500: #1452f0;
+    --blue-600: #4475f3;
+
+    --yellow-50: #333c37;
+    --yellow-500: #f7d022;
+    --yellow-600: #f8da52;
+
+    /* ── Alpha scales (dark) ── */
+    --alpha-50: #ffffff05;
+    --alpha-100: #ffffff0d;
+    --alpha-200: #ffffff17;
+    --alpha-300: #ffffff1c;
+    --alpha-400: #ffffff24;
+    --alpha-500: #ffffff4a;
+    --alpha-600: #ffffff7d;
+    --alpha-700: #ffffff8c;
+    --alpha-800: #ffffff96;
+    --alpha-900: #ffffffeb;
+
+    --alpha-white-50: #ffffff05;
+    --alpha-white-100: #ffffff0d;
+    --alpha-white-200: #ffffff17;
+    --alpha-white-300: #ffffff1c;
+    --alpha-white-400: #ffffff24;
+    --alpha-white-500: #ffffff4a;
+    --alpha-white-600: #ffffff7d;
+    --alpha-white-700: #ffffff8c;
+    --alpha-white-800: #ffffff96;
+    --alpha-white-900: #ffffffeb;
+    --alpha-white-950: #fff;
+
+    /* ── Surfaces (dark) ── */
+    --surface-1: var(--neutral-25);
+    --surface-2: var(--neutral-50);
+
+    /* ── Canonical tokens (dark) ── */
+    --card: #030712;
+    --card-foreground: #f9fafb;
+    --popover: #030712;
+    --popover-foreground: #f9fafb;
+    --primary: #f9fafb;
+    --primary-foreground: #111827;
+    --secondary: #1f2937;
+    --secondary-foreground: #f9fafb;
+    --muted: #1f2937;
+    --muted-foreground: #9ca3af;
+    --accent: #1f2937;
+    --accent-foreground: #f9fafb;
+    --destructive: #7f1d1d;
+    --destructive-foreground: #f9fafb;
+    --border: #1f2937;
+    --input: #1f2937;
+    --ring: #d1d5db;
+    --text: #e5e5e5;
+    --text-disabled: #9f9fa9;
+    --bg-surface: #1a1f23;
+    --bg-surface-hover: #242b32;
+
+    /* ── Semantic aliases (dark) ── */
+    --pm-border: var(--neutral-100);
+    --pm-border-hover: var(--neutral-200);
+    --pm-border-active: var(--neutral-300);
+
+    --pm-card-bg: var(--neutral-50);
+    --pm-card-fg: var(--neutral-950);
+
+    --pm-btn-secondary-bg: var(--neutral-100);
+    --pm-btn-secondary-bg-hover: var(--neutral-200);
+    --pm-btn-secondary-text: var(--neutral-950);
+    --pm-btn-ghost-bg-hover: var(--neutral-50);
+
+    --pm-tabs-highlight-bg: var(--neutral-100);
+    --pm-tabs-text: var(--neutral-500);
+    --pm-tabs-text-hover: var(--neutral-950);
+    --pm-tabs-text-active: var(--neutral-950);
+
+    --pm-badge-bg: var(--neutral-50);
+    --pm-badge-text: var(--neutral-500);
+
+    --pm-skeleton-bg: var(--neutral-50);
+    --pm-input-bg: var(--neutral-50);
+    --pm-popover-bg: var(--neutral-25);
+    --pm-popover-border: var(--neutral-100);
+
+    --pm-shadow-card: none;
+  }
 }
 
 @theme inline {
@@ -41,16 +336,81 @@
   --color-foreground: var(--pm-text);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Polymarket neutral palette */
+  --color-neutral-0: var(--neutral-0);
+  --color-neutral-25: var(--neutral-25);
+  --color-neutral-50: var(--neutral-50);
+  --color-neutral-100: var(--neutral-100);
+  --color-neutral-200: var(--neutral-200);
+  --color-neutral-300: var(--neutral-300);
+  --color-neutral-400: var(--neutral-400);
+  --color-neutral-500: var(--neutral-500);
+  --color-neutral-600: var(--neutral-600);
+  --color-neutral-700: var(--neutral-700);
+  --color-neutral-800: var(--neutral-800);
+  --color-neutral-900: var(--neutral-900);
+  --color-neutral-950: var(--neutral-950);
+
+  /* Brand palette */
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+
+  /* Semantic colors */
+  --color-green-50: var(--green-50);
+  --color-green-100: var(--green-100);
+  --color-green-500: var(--green-500);
+  --color-green-600: var(--green-600);
+
+  --color-red-50: var(--red-50);
+  --color-red-100: var(--red-100);
+  --color-red-500: var(--red-500);
+  --color-red-600: var(--red-600);
+
+  --color-blue-50: var(--blue-50);
+  --color-blue-500: var(--blue-500);
+  --color-blue-600: var(--blue-600);
+
+  --color-yellow-50: var(--yellow-50);
+  --color-yellow-500: var(--yellow-500);
+  --color-yellow-600: var(--yellow-600);
+
+  /* Surfaces */
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+
+  /* Semantic utilities — border decoupled from neutral-100 so dark cards keep solid bg */
+  --color-text: var(--neutral-950);
+  --color-text-primary: var(--neutral-950);
+  --color-text-secondary: var(--neutral-500);
+  --color-text-tertiary: var(--neutral-300);
+  --color-border: var(--pm-border);
+  --color-border-hover: var(--pm-border-hover);
+
+  /* Radii */
+  --radius-xs: calc(var(--radius) - 6px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: 1rem;
 }
 
 body {
   background: var(--pm-bg);
   color: var(--pm-text);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, Segoe UI, Roboto,
-    Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  font-family: "Inter", var(--font-geist-sans), system-ui, -apple-system, Segoe UI,
+    Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
 }
 
-/* Better-looking default text rendering on macOS. */
 html,
 body {
   height: 100%;
