@@ -1,7 +1,19 @@
 "use client";
 
+/**
+ * Why is this in `features/` (and not `ui/`)?
+ *
+ * This component owns product/feature behavior:
+ * - reads global category state (`selectedCategoryAtom`)
+ * - fetches data from our app API (`/api/events`)
+ * - caches results and coordinates loading UX (`useTransition`)
+ *
+ * The `ui/` layer should stay presentation-focused and reusable, so we keep
+ * data fetching and state orchestration in the feature layer.
+ */
+
 import { useAtom } from "jotai";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import type { GammaEvent } from "@/state/types/polymarket";
 import { selectedCategoryAtom, type CategorySlug } from "@/state/atoms/categories";
 import { EventsGrid } from "./EventsGrid";
@@ -24,46 +36,36 @@ type Props = {
 
 export function EventsContainer({ initialEvents }: Props) {
   const [category] = useAtom(selectedCategoryAtom);
-  const [events, setEvents] = useState<GammaEvent[]>(initialEvents);
   const [isPending, startTransition] = useTransition();
-  const cacheRef = useRef<Map<CategorySlug, GammaEvent[]>>(new Map());
+  const [cache, setCache] = useState<Map<CategorySlug, GammaEvent[]>>(() => new Map());
 
-  cacheRef.current.set(null, initialEvents);
-
-  const loadCategory = useCallback(
-    (slug: CategorySlug) => {
-      if (slug === null) {
-        setEvents(initialEvents);
-        return;
-      }
-
-      const cached = cacheRef.current.get(slug);
-      if (cached) {
-        setEvents(cached);
-        return;
-      }
-
-      startTransition(async () => {
-        const data = await fetchEventsByTag(slug);
-        cacheRef.current.set(slug, data);
-        setEvents(data);
-      });
-    },
-    [initialEvents]
-  );
+  const events = category === null ? initialEvents : (cache.get(category) ?? []);
 
   useEffect(() => {
-    loadCategory(category);
-  }, [category, loadCategory]);
+    // `category` is an external input (Jotai atom). Effects are appropriate for:
+    // - fetching missing data
+    // - updating our local cache
+    if (category === null) return;
+    if (cache.has(category)) return;
+
+    startTransition(async () => {
+      const data = await fetchEventsByTag(category);
+      setCache((prev) => {
+        const next = new Map(prev);
+        next.set(category, data);
+        return next;
+      });
+    });
+  }, [category, cache, startTransition]);
 
   return (
     <DevProfiler id="EventsContainer">
       <div className="relative">
-      {isPending && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/60">
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-neutral-300 border-t-brand-500" />
-        </div>
-      )}
+        {isPending && (
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/60">
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-neutral-300 border-t-brand-500" />
+          </div>
+        )}
         <DevProfiler id="EventsGrid">
           <EventsGrid events={events} />
         </DevProfiler>
@@ -71,3 +73,4 @@ export function EventsContainer({ initialEvents }: Props) {
     </DevProfiler>
   );
 }
+

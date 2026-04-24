@@ -1,5 +1,17 @@
 "use client";
 
+/**
+ * Why is this in `features/` (and not `ui/`)?
+ *
+ * This component encodes product-specific navigation for our Polymarket-like app:
+ * - fixed category list (Trending/Breaking/New/Politics/…)
+ * - writes to global app state (`selectedCategoryAtom`)
+ * - owns interaction details for this specific navigation pattern
+ *
+ * Keeping it in `features/` prevents the reusable UI layer from depending on
+ * domain concepts (categories) and state management decisions (Jotai atoms).
+ */
+
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useAtom } from "jotai";
@@ -65,12 +77,7 @@ const MORE_MENU_ITEMS = [
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <path
-          d="M2.25 15.75H15.75"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
+        <path d="M2.25 15.75H15.75" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
         <path
           d="M4.5 8.25L6.75 3.75H11.25L13.5 8.25"
           stroke="currentColor"
@@ -110,19 +117,13 @@ const MORE_MENU_ITEMS = [
           strokeLinejoin="round"
         />
         <path d="M9 4.5V15.75" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        <path
-          d="M2.25 7.5H4.5M13.5 7.5H15.75"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
+        <path d="M2.25 7.5H4.5M13.5 7.5H15.75" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     ),
   },
 ] as const;
 
 const MENU_WIDTH = 220;
-/** Delay before closing so the pointer can cross the gap between trigger and portal menu */
 const HOVER_CLOSE_MS = 140;
 
 const menuItemClass =
@@ -167,7 +168,10 @@ function CategoryNavMore() {
     updatePosition();
   }, [open, updatePosition]);
 
+  // eslint-disable-next-line react-hooks-extra/no-direct-set-state-in-use-effect
   useEffect(() => {
+    // This state only gates `createPortal` so it never runs during SSR/hydration.
+    // It is safe and intentional for this component.
     setMounted(true);
     return () => clearCloseTimer();
   }, [clearCloseTimer]);
@@ -240,11 +244,7 @@ function CategoryNavMore() {
     );
 
   return (
-    <div
-      className="relative my-auto hidden shrink-0 lg:block"
-      onMouseEnter={openMenu}
-      onMouseLeave={scheduleClose}
-    >
+    <div className="relative my-auto hidden shrink-0 lg:block" onMouseEnter={openMenu} onMouseLeave={scheduleClose}>
       <button
         ref={triggerRef}
         type="button"
@@ -353,3 +353,4 @@ export function CategoryNav() {
     </div>
   );
 }
+
