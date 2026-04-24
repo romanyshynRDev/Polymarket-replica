@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { CategoryNav } from "@/components/features/navigation/CategoryNav";
+import { DevProfiler } from "@/components/dev/DevProfiler";
 import { JotaiProvider } from "@/state/providers";
 
 export default function MarketLayout({ children }: { children: React.ReactNode }) {
   return (
     <JotaiProvider>
-    <div data-vaul-drawer-wrapper="" className="bg-(--color-background)">
+      <div data-vaul-drawer-wrapper="" className="bg-(--color-background)">
       <a
         href="#__pm_main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-brand-500 focus:px-4 focus:py-2 focus:text-body-sm focus:font-medium focus:text-white"
@@ -125,7 +126,9 @@ export default function MarketLayout({ children }: { children: React.ReactNode }
         </div>
 
         {/* Category navigation */}
-        <CategoryNav />
+        <DevProfiler id="CategoryNav">
+          <CategoryNav />
+        </DevProfiler>
       </nav>
 
       <main id="__pm_main" className="flex-1">

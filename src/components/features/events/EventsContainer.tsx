@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import type { GammaEvent } from "@/state/types/polymarket";
 import { selectedCategoryAtom, type CategorySlug } from "@/state/atoms/categories";
 import { EventsGrid } from "./EventsGrid";
+import { DevProfiler } from "@/components/dev/DevProfiler";
 
 async function fetchEventsByTag(slug: string): Promise<GammaEvent[]> {
   const url = new URL("/api/events", window.location.origin);
@@ -56,13 +57,17 @@ export function EventsContainer({ initialEvents }: Props) {
   }, [category, loadCategory]);
 
   return (
-    <div className="relative">
+    <DevProfiler id="EventsContainer">
+      <div className="relative">
       {isPending && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/60">
           <div className="h-6 w-6 animate-spin rounded-full border-2 border-neutral-300 border-t-brand-500" />
         </div>
       )}
-      <EventsGrid events={events} />
-    </div>
+        <DevProfiler id="EventsGrid">
+          <EventsGrid events={events} />
+        </DevProfiler>
+      </div>
+    </DevProfiler>
   );
 }
