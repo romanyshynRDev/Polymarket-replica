@@ -6,8 +6,15 @@ import type { GammaEvent } from "@/state/types/polymarket";
 import { parseOutcomes } from "@/state/types/polymarket";
 import { ProbabilityArc } from "./ProbabilityArc";
 import { CardFooter } from "./CardFooter";
+import { TradeBubbleOverlay } from "@/components/ui/molecules/TradeBubbleOverlay";
 
-export function BinaryContent({ event }: { event: GammaEvent }) {
+export function BinaryContent({
+  event,
+  featured = false,
+}: {
+  event: GammaEvent;
+  featured?: boolean;
+}) {
   const market = event.markets?.[0];
   const outcomes = market ? parseOutcomes(market) : [];
   const first = outcomes[0];
@@ -59,6 +66,12 @@ export function BinaryContent({ event }: { event: GammaEvent }) {
 
       <div className="flex flex-col justify-end gap-1.5 px-3 pb-2">
         <div className="relative z-10 flex h-[62px] items-end justify-between gap-2">
+          {featured && market ? (
+            // Rendered *behind* the buttons (no pointer events) so recent
+            // trades appear to float up through the button row. Only
+            // featured cards pay the cost of subscribing to the CLOB feed.
+            <TradeBubbleOverlay marketId={market.id} />
+          ) : null}
           <Link
             href={`/event/${event.slug}?outcomeIndex=0`}
             className="group inline-flex h-10 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-sm bg-green-500/15 px-2 py-2 text-[14px] font-semibold text-green-600 transition duration-150 hover:bg-green-600 hover:text-white"

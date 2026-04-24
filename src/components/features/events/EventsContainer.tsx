@@ -18,6 +18,14 @@ import type { GammaEvent } from "@/state/types/polymarket";
 import { selectedCategoryAtom, type CategorySlug } from "@/state/atoms/categories";
 import { EventsGrid } from "./EventsGrid";
 import { DevProfiler } from "@/components/dev/DevProfiler";
+import { FeaturedLiveTradesSubscriber } from "./FeaturedLiveTradesSubscriber";
+
+/**
+ * How many leading cards get the live "trade bubble" treatment — must stay
+ * in sync with `EventsGrid`'s `featuredCount` prop so every subscribed
+ * market actually has an overlay to render into.
+ */
+const FEATURED_COUNT = 3;
 
 async function fetchEventsByTag(slug: string): Promise<GammaEvent[]> {
   const url = new URL("/api/events", window.location.origin);
@@ -67,8 +75,14 @@ export function EventsContainer({ initialEvents }: Props) {
           </div>
         )}
         <DevProfiler id="EventsGrid">
-          <EventsGrid events={events} />
+          <EventsGrid events={events} featuredCount={FEATURED_COUNT} />
         </DevProfiler>
+        {/*
+          Opens one CLOB socket for the top N cards so their overlays get
+          live trade bubbles. Mounted last — the grid above is already
+          painted by the time this hook runs, so there's no visible delay.
+        */}
+        <FeaturedLiveTradesSubscriber events={events} maxEvents={FEATURED_COUNT} />
       </div>
     </DevProfiler>
   );

@@ -8,7 +8,18 @@ import { MultiOutcomeContent } from "./MultiOutcomeContent";
 import { BinaryContent } from "./BinaryContent";
 import { VersusContent } from "./VersusContent";
 
-export const EventCard = memo(function EventCard({ event }: { event: GammaEvent }) {
+type Props = {
+  event: GammaEvent;
+  /**
+   * When true the card opts into featured extras — currently the live
+   * `+$X` trade bubbles that rise over the buy buttons. Only a handful of
+   * cards should be featured at a time because each one implies an active
+   * CLOB websocket subscription. Defaults to `false`.
+   */
+  featured?: boolean;
+};
+
+export const EventCard = memo(function EventCard({ event, featured = false }: Props) {
   const variant = detectCardVariant(event);
   const href = `/event/${event.slug}`;
 
@@ -31,7 +42,7 @@ export const EventCard = memo(function EventCard({ event }: { event: GammaEvent 
         className="absolute inset-0 z-0"
       />
 
-      {variant === "binary" && <BinaryContent event={event} />}
+      {variant === "binary" && <BinaryContent event={event} featured={featured} />}
       {variant === "versus" && <VersusContent event={event} />}
       {variant === "multi-outcome" && <MultiOutcomeContent event={event} />}
     </div>
