@@ -1,12 +1,13 @@
 "use client";
 
+import { memo } from "react";
 import type { GammaEvent } from "@/state/types/polymarket";
 import { detectCardVariant } from "./detect-variant";
 import { MultiOutcomeContent } from "./MultiOutcomeContent";
 import { BinaryContent } from "./BinaryContent";
 import { VersusContent } from "./VersusContent";
 
-export function EventCard({ event }: { event: GammaEvent }) {
+export const EventCard = memo(function EventCard({ event }: { event: GammaEvent }) {
   const variant = detectCardVariant(event);
 
   return (
@@ -16,4 +17,4 @@ export function EventCard({ event }: { event: GammaEvent }) {
       {variant === "multi-outcome" && <MultiOutcomeContent event={event} />}
     </div>
   );
-}
+});

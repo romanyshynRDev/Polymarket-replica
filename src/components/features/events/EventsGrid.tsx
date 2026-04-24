@@ -1,9 +1,10 @@
 "use client";
 
+import { memo } from "react";
 import type { GammaEvent } from "@/state/types/polymarket";
 import { EventCard } from "./card";
 
-export function EventsGrid({ events }: { events: GammaEvent[] }) {
+export const EventsGrid = memo(function EventsGrid({ events }: { events: GammaEvent[] }) {
   if (!events.length) {
     return (
       <div className="rounded-xl border border-border bg-neutral-0 p-6 text-[14px] text-text-secondary">
@@ -19,4 +20,4 @@ export function EventsGrid({ events }: { events: GammaEvent[] }) {
       ))}
     </div>
   );
-}
+});
