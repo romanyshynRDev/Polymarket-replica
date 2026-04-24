@@ -1,5 +1,4 @@
-import { atom } from "jotai";
-import { atomFamily } from "jotai/utils";
+import { atom, type PrimitiveAtom } from "jotai";
 
 /**
  * A single live-price sample for one market, produced by the polling loop.
@@ -15,13 +14,26 @@ export type MarketLivePrice = {
 };
 
 /**
- * Per-market atom holding the most recent live sample.
+ * Per-market atom cache keyed by Gamma market id.
  *
- * Using `atomFamily` means each row in the outcomes accordion subscribes
- * only to its own market — updating one market's price does not trigger a
- * re-render of unrelated rows. Consumers should default to the server-
- * rendered `outcomePrices` when the atom is still `null` (no poll yet).
+ * Giving each market its own atom means the outcomes accordion row and the
+ * chart series for that market only re-render when *that* market's price
+ * changes — an update to one market does not invalidate any other.
+ *
+ * We roll our own tiny factory here rather than `atomFamily` because
+ * `jotai/utils`' family is deprecated in v3 (and logs a warning in dev on
+ * v2). The semantics we need are trivial: a stable atom per string key,
+ * pinned for the lifetime of the tab.
  */
-export const livePriceByMarketIdAtom = atomFamily((_marketId: string) =>
-  atom<MarketLivePrice | null>(null)
-);
+const _livePriceAtoms = new Map<string, PrimitiveAtom<MarketLivePrice | null>>();
+
+export function livePriceByMarketIdAtom(
+  marketId: string
+): PrimitiveAtom<MarketLivePrice | null> {
+  let existing = _livePriceAtoms.get(marketId);
+  if (!existing) {
+    existing = atom<MarketLivePrice | null>(null);
+    _livePriceAtoms.set(marketId, existing);
+  }
+  return existing;
+}

@@ -24,6 +24,19 @@ type Props = {
   xTickCount?: number;
   /** Whether to render the area gradient under lines. Only when there is a single series. */
   showArea?: boolean;
+  /**
+   * When set, draws a pulsing dot at the last point of the matching series —
+   * used to signal "live" price updates. Pass the series `id`; null/undefined
+   * turns the marker off.
+   */
+  pulseSeriesId?: string | null;
+  /**
+   * Optional short string rendered as a floating pill next to the pulse
+   * marker (e.g. the current `"48%"`). Only has an effect when
+   * `pulseSeriesId` is set. The component positions the label automatically
+   * so it stays inside the chart box.
+   */
+  pulseLabel?: string | null;
 };
 
 /**
@@ -45,6 +58,8 @@ export function LineChart({
   className,
   xTickCount = 6,
   showArea = false,
+  pulseSeriesId = null,
+  pulseLabel = null,
 }: Props) {
   const titleId = useId();
   const gradientId = useId();
@@ -162,8 +177,150 @@ export function LineChart({
             vectorEffect="non-scaling-stroke"
           />
         ))}
+
+        {/* Live pulse marker + optional price label at the last point of
+            the requested series. */}
+        {pulseSeriesId
+          ? (() => {
+              const s = series.find((x) => x.id === pulseSeriesId);
+              const last = s?.points.at(-1);
+              if (!s || !last) return null;
+              const cx = xScale(last.t);
+              const cy = yScale(last.p);
+              return (
+                <>
+                  <PulseMarker cx={cx} cy={cy} color={s.color} />
+                  {pulseLabel ? (
+                    <PulsePriceLabel
+                      cx={cx}
+                      cy={cy}
+                      color={s.color}
+                      text={pulseLabel}
+                      innerW={innerW}
+                      innerH={innerH}
+                    />
+                  ) : null}
+                </>
+              );
+            })()
+          : null}
       </g>
     </svg>
+  );
+}
+
+/**
+ * Solid dot + expanding fading ring. SVG `<animate>` is used instead of CSS
+ * keyframes so the effect still renders correctly when the chart is drawn
+ * into contexts without a CSS layer (tests, exports).
+ */
+function PulseMarker({ cx, cy, color }: { cx: number; cy: number; color: string }) {
+  return (
+    <g aria-hidden>
+      <circle cx={cx} cy={cy} r={6} fill={color} fillOpacity={0.25}>
+        <animate
+          attributeName="r"
+          values="4;14"
+          dur="1.4s"
+          repeatCount="indefinite"
+        />
+        <animate
+          attributeName="fill-opacity"
+          values="0.45;0"
+          dur="1.4s"
+          repeatCount="indefinite"
+        />
+      </circle>
+      <circle cx={cx} cy={cy} r={3.5} fill={color} stroke="var(--color-neutral-0)" strokeWidth={1.5} />
+    </g>
+  );
+}
+
+/**
+ * Floating pill that follows the pulse marker and shows the current price.
+ *
+ * Rendered as pure SVG (no foreignObject) so it scales cleanly with the
+ * chart's viewBox and appears correctly during SSR. The pill is positioned
+ * 18px above the marker by default and auto-flips to the left/right/below
+ * so it never clips against the inner plot rectangle.
+ */
+function PulsePriceLabel({
+  cx,
+  cy,
+  color,
+  text,
+  innerW,
+  innerH,
+}: {
+  cx: number;
+  cy: number;
+  color: string;
+  text: string;
+  innerW: number;
+  innerH: number;
+}) {
+  // Text metrics are approximated — SVG doesn't give us a cheap way to
+  // measure during render. 7.2px/char is a safe upper bound for an 11px
+  // tabular font at the weights we use here.
+  const charWidth = 7.2;
+  const padX = 8;
+  const padY = 4;
+  const textLen = text.length * charWidth;
+  const pillW = textLen + padX * 2;
+  const pillH = 20;
+
+  // Preferred: centered above the marker. Fall back to right/left/below so
+  // the pill stays inside the plot box for markers near the edge.
+  let x = cx - pillW / 2;
+  let y = cy - pillH - 10;
+
+  if (y < 0) {
+    // Not enough room above — place to the right of the marker.
+    x = cx + 10;
+    y = cy - pillH / 2;
+    if (x + pillW > innerW) {
+      // Then try to the left.
+      x = cx - pillW - 10;
+    }
+    if (x < 0) {
+      // Last resort: below the marker, inside the plot.
+      x = Math.max(0, Math.min(innerW - pillW, cx - pillW / 2));
+      y = Math.min(innerH - pillH, cy + 10);
+    }
+  } else {
+    // Keep horizontally inside the plot when the marker is near either edge.
+    if (x < 0) x = 0;
+    if (x + pillW > innerW) x = innerW - pillW;
+  }
+
+  const textX = x + pillW / 2;
+  const textY = y + pillH / 2;
+
+  return (
+    <g aria-hidden pointerEvents="none">
+      <rect
+        x={x}
+        y={y}
+        width={pillW}
+        height={pillH}
+        rx={pillH / 2}
+        ry={pillH / 2}
+        fill={color}
+      />
+      <text
+        x={textX}
+        y={textY}
+        dy="0.35em"
+        textAnchor="middle"
+        fontSize={11}
+        fontWeight={600}
+        fontFamily="inherit"
+        fill="#fff"
+        style={{ fontVariantNumeric: "tabular-nums" }}
+      >
+        {text}
+      </text>
+    </g>
   );
 }
 

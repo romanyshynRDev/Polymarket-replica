@@ -10,10 +10,13 @@ import { parseOutcomes } from "@/state/types/polymarket";
 import { chartIntervalAtom } from "@/state/atoms/event-detail";
 import { livePriceByMarketIdAtom } from "@/state/atoms/live-prices";
 import type { MarketLivePrice } from "@/state/atoms/live-prices";
+import { liveConnectionAtom } from "@/state/atoms/live-connection";
 import { parseJsonArrayString, formatPercent } from "@/lib/utils/format";
 import { LineChart } from "@/components/ui/molecules/LineChart";
 import type { LineSeries } from "@/components/ui/molecules/LineChart";
 import { TimeIntervalSelector } from "@/components/ui/molecules/TimeIntervalSelector";
+import { LiveStatusChip } from "@/components/ui/molecules/LiveStatusChip";
+import { useThrottledValue } from "@/hooks/useThrottledValue";
 
 /**
  * Feature-level chart section.
@@ -81,6 +84,7 @@ export function PriceChartSection({ event }: { event: GammaEvent }) {
     [tracks]
   );
   const liveByTrack = useAtomValue(liveByTrackAtom);
+  const connection = useAtomValue(liveConnectionAtom);
 
   // Fetch all tracked token histories in parallel; cancel on unmount/interval
   // change via the `cancelled` flag (React guarantees cleanup runs first).
@@ -146,15 +150,47 @@ export function PriceChartSection({ event }: { event: GammaEvent }) {
   const primarySeries = primary ? series.find((s) => s.id === primary.tokenId)?.points ?? [] : [];
   const currentP = primarySeries.at(-1)?.p ?? null;
   const startP = primarySeries[0]?.p ?? null;
+
+  // Every numeric readout in the header (big %, change-%, pulse pill)
+  // reads off `displayP`, which lags `currentP` by up to ~1s. The chart
+  // itself keeps using the raw `series`, so the line + pulse marker stay
+  // snappy while the human-readable digits no longer flicker on every
+  // 0.2¢ bid/ask wiggle.
+  const displayP = useThrottledValue(currentP, 1000);
   const changePct =
-    currentP !== null && startP !== null && startP !== 0
-      ? ((currentP - startP) / startP) * 100
+    displayP !== null && startP !== null && startP !== 0
+      ? ((displayP - startP) / startP) * 100
       : null;
   const changeIsPositive = (changePct ?? 0) >= 0;
 
   const headline = isBinary
     ? firstMarket?.question ?? event.title
     : primary?.outcome.name ?? event.title;
+
+  // An event is "closed" in Gamma-speak either when the wrapper event is
+  // marked closed or when every underlying market has been resolved. For
+  // UX purposes they're indistinguishable — no further trades will happen,
+  // so the status chip should say so instead of misleading the user with
+  // a yellow "Delayed".
+  const isClosed =
+    event.closed === true ||
+    (event.markets !== undefined &&
+      event.markets.length > 0 &&
+      event.markets.every((m) => m.closed));
+
+  // Pulse only while the WS is actively feeding us updates. When the socket
+  // closes, `liveConnectionAtom.mode` flips to "polling" and the pulse
+  // disappears — extra animation is distracting when data is only trickling
+  // in every few seconds via HTTP.
+  const pulseSeriesId =
+    primary && connection.mode === "ws" ? primary.tokenId : null;
+  // Floating pill next to the pulse marker. Mirrors the big headline % so the
+  // number stays visible even if the user scrolls the chart into view.
+  // Uses the same throttled `displayP` for visual consistency with the
+  // headline — otherwise the pill would tick at WS cadence while the
+  // headline updates every second, which looks weirdly out of sync.
+  const pulseLabel =
+    pulseSeriesId !== null && displayP !== null ? formatPercent(displayP) : null;
 
   return (
     <section
@@ -164,15 +200,18 @@ export function PriceChartSection({ event }: { event: GammaEvent }) {
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <div className="truncate text-[13px] text-text-tertiary" title={headline}>
-            {headline}
+          <div className="flex items-center gap-2">
+            <div className="truncate text-[13px] text-text-tertiary" title={headline}>
+              {headline}
+            </div>
+            <LiveStatusChip isClosed={isClosed} />
           </div>
           <div className="mt-1 flex items-baseline gap-2">
             <span
               className="text-[28px] font-semibold tabular-nums text-text-primary"
               style={{ fontVariantNumeric: "tabular-nums" }}
             >
-              {currentP !== null ? formatPercent(currentP) : "—"}
+              {displayP !== null ? formatPercent(displayP) : "—"}
             </span>
             {changePct !== null ? (
               <span
@@ -208,6 +247,8 @@ export function PriceChartSection({ event }: { event: GammaEvent }) {
             height={280}
             className="h-full w-full"
             showArea={isBinary}
+            pulseSeriesId={pulseSeriesId}
+            pulseLabel={pulseLabel}
           />
         )}
       </div>
@@ -244,18 +285,27 @@ function Legend({ series, tracks }: { series: LineSeries[]; tracks: Track[] }) {
   );
 }
 
+/** Minimum gap between two points on the live tail, in seconds.
+ *  Anything arriving sooner just updates the trailing point in place, which
+ *  keeps the line visibly following the current price without exploding the
+ *  series into thousands of near-identical samples. */
+const LIVE_TAIL_GAP_SEC = 3;
+
 /**
  * Merge a historical series with the latest live sample for that outcome.
  *
- * Appends a trailing `{ t, p }` point whenever:
- *   - we actually have a live price for this outcome index, AND
- *   - the price differs from the last historical sample by at least 0.5¢
- *     (to avoid rendering dozens of identical "stayed the same" points), OR
- *   - the live timestamp is newer than the last sample by >= 30 seconds
- *     (so the chart still advances during quiet periods).
+ * Semantics:
+ *   - No live sample → return history unchanged.
+ *   - No history yet → seed the series with a single `{ t, p }` point.
+ *   - Live sample older/equal to the tail → no-op (out-of-order drop).
+ *   - Live sample within `LIVE_TAIL_GAP_SEC` of the tail → **replace** the
+ *     tail so the chart's rightmost point always reflects the current
+ *     price (the line smoothly tracks live moves).
+ *   - Otherwise → **append** a new point so the series visibly "grows" over
+ *     time, matching Polymarket's live-update feel.
  *
- * The returned array is a fresh copy when a point is appended, which keeps
- * React/Jotai memoization checks honest.
+ * Returning a new array when the shape changes keeps React/Jotai memoization
+ * checks honest (same reference when nothing changed, fresh array otherwise).
  */
 function appendLivePoint(
   historical: PricePoint[],
@@ -269,11 +319,19 @@ function appendLivePoint(
   const last = historical[historical.length - 1];
   if (!last) return [{ t: live.updatedAt, p: livePrice }];
 
-  const priceMoved = Math.abs(last.p - livePrice) >= 0.005;
-  const timePassed = live.updatedAt - last.t >= 30;
+  const dt = live.updatedAt - last.t;
+  if (dt <= 0) return historical;
 
-  if (!priceMoved && !timePassed) return historical;
-  return [...historical, { t: live.updatedAt, p: livePrice }];
+  const nextPoint = { t: live.updatedAt, p: livePrice };
+
+  if (dt < LIVE_TAIL_GAP_SEC) {
+    // Replace the tail so the last point mirrors the live price.
+    const copy = historical.slice(0, -1);
+    copy.push(nextPoint);
+    return copy;
+  }
+
+  return [...historical, nextPoint];
 }
 
 /* ------------------------------------------------------------------

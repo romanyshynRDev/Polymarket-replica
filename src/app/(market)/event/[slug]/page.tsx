@@ -59,11 +59,12 @@ export default async function EventDetailPage({ params }: EventPageProps) {
       <CommentsSection />
 
       {/*
-        Starts polling Gamma for fresh outcome prices and broadcasts them via
-        Jotai atoms. Rendered after the main content so the SSR markup is
-        already visible — the subscriber just upgrades it with live data.
+        Opens a CLOB WebSocket for every tracked outcome token and runs a
+        Gamma polling fallback. Rendered after the main content so the SSR
+        markup is already visible — the subscriber just upgrades it with
+        live data.
       */}
-      <LivePriceSubscriber slug={slug} />
+      <LivePriceSubscriber event={event} />
     </div>
   );
 }
