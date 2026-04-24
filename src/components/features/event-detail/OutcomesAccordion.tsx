@@ -1,13 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { useAtom } from "jotai";
-import { memo, useMemo } from "react";
+import { useAtom, useAtomValue } from "jotai";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 
-import type { GammaEvent, GammaMarket } from "@/state/types/polymarket";
+import type { GammaEvent, GammaMarket, Outcome } from "@/state/types/polymarket";
 import { parseOutcomes } from "@/state/types/polymarket";
 import { formatCompactUsd, formatPercent } from "@/lib/utils/format";
 import { expandedMarketIdAtom } from "@/state/atoms/event-detail";
+import { livePriceByMarketIdAtom } from "@/state/atoms/live-prices";
 
 /**
  * Polymarket-style outcomes list.
@@ -66,7 +67,19 @@ const MarketAccordionRow = memo(function MarketAccordionRow({
   market: GammaMarket;
 }) {
   const [expandedId, setExpandedId] = useAtom(expandedMarketIdAtom);
-  const outcomes = parseOutcomes(market);
+  const live = useAtomValue(livePriceByMarketIdAtom(market.id));
+
+  // Merge the SSR-parsed outcomes with the latest live-price snapshot, if
+  // any. Preserves outcome names (live payloads only carry prices) so we
+  // don't lose the UI labels between polls.
+  const outcomes: Outcome[] = useMemo(() => {
+    const parsed = parseOutcomes(market);
+    if (!live) return parsed;
+    return parsed.map((o, idx) => {
+      const livePrice = live.outcomePrices[idx];
+      return Number.isFinite(livePrice) ? { ...o, price: livePrice } : o;
+    });
+  }, [market, live]);
 
   const yes = outcomes.find((o) => o.name === "Yes");
   const no = outcomes.find((o) => o.name === "No");
@@ -219,6 +232,8 @@ function OutcomeRow({
 
 function BuyButton({ side, cents }: { side: "yes" | "no"; cents: number }) {
   const isYes = side === "yes";
+  const flash = useCentsFlash(cents);
+
   return (
     <button
       type="button"
@@ -230,11 +245,41 @@ function BuyButton({ side, cents }: { side: "yes" | "no"; cents: number }) {
       ].join(" ")}
     >
       <span>{isYes ? "Buy Yes" : "Buy No"}</span>
-      <span className="text-text-tertiary tabular-nums group-hover/btn:text-white/80">
+      <span
+        className={[
+          "tabular-nums transition-colors duration-500",
+          flash === "up"
+            ? "text-green-600"
+            : flash === "down"
+              ? "text-red-500"
+              : "text-text-tertiary group-hover/btn:text-white/80",
+        ].join(" ")}
+      >
         {cents}¢
       </span>
     </button>
   );
+}
+
+/**
+ * Returns "up" / "down" for ~600ms whenever the passed cents value changes,
+ * then falls back to null. Used to briefly color the price after a live
+ * update — same pattern Polymarket uses in their order book UI.
+ */
+function useCentsFlash(cents: number): "up" | "down" | null {
+  const [state, setState] = useState<"up" | "down" | null>(null);
+  const prev = useRef(cents);
+
+  useEffect(() => {
+    if (prev.current === cents) return;
+    setState(cents > prev.current ? "up" : "down");
+    prev.current = cents;
+
+    const id = setTimeout(() => setState(null), 600);
+    return () => clearTimeout(id);
+  }, [cents]);
+
+  return state;
 }
 
 function ExpandedDetails({ market }: { market: GammaMarket }) {

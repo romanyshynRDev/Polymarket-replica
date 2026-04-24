@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { getEventBySlug } from "@/lib/api/polymarket";
 import { CommentsSection } from "@/components/features/event-detail/CommentsSection";
 import { EventHeader } from "@/components/features/event-detail/EventHeader";
+import { LivePriceSubscriber } from "@/components/features/event-detail/LivePriceSubscriber";
 import { OutcomesAccordion } from "@/components/features/event-detail/OutcomesAccordion";
 import { PriceChartSection } from "@/components/features/event-detail/PriceChartSection";
 import { RulesContextTabs } from "@/components/features/event-detail/RulesContextTabs";
@@ -56,6 +57,13 @@ export default async function EventDetailPage({ params }: EventPageProps) {
       <OutcomesAccordion event={event} />
       <RulesContextTabs event={event} />
       <CommentsSection />
+
+      {/*
+        Starts polling Gamma for fresh outcome prices and broadcasts them via
+        Jotai atoms. Rendered after the main content so the SSR markup is
+        already visible — the subscriber just upgrades it with live data.
+      */}
+      <LivePriceSubscriber slug={slug} />
     </div>
   );
 }

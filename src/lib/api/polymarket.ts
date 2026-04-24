@@ -1,4 +1,4 @@
-import { fetchJson } from "./http";
+import { fetchJson, type ApiFetchOptions } from "./http";
 import type { GammaEvent, GammaMarket } from "@/state/types/polymarket";
 
 const GAMMA_BASE_URL = "https://gamma-api.polymarket.com";
@@ -43,12 +43,19 @@ export async function getEvent(eventId: string) {
  * endpoint accepts a `slug` query parameter and returns an array filtered by
  * that slug (typically length 0 or 1). We treat length 0 as "not found".
  */
-export async function getEventBySlug(slug: string): Promise<GammaEvent | null> {
+export async function getEventBySlug(
+  slug: string,
+  options?: ApiFetchOptions
+): Promise<GammaEvent | null> {
   const url = new URL(`${GAMMA_BASE_URL}/events`);
   url.searchParams.set("slug", slug);
 
+  // Default path (SSR): use Next data cache with a short revalidate window.
+  // Client callers (polling) can override with `cache: "no-store"` and/or
+  // pass an `AbortSignal` to cancel the inflight request on unmount.
   const events = await fetchJson<GammaEvent[]>(url.toString(), {
     next: { revalidate: 30 },
+    ...(options ?? {}),
   });
 
   return events[0] ?? null;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useAtom } from "jotai";
+import { atom, useAtom, useAtomValue } from "jotai";
 import { useEffect, useMemo, useState } from "react";
 
 import { getPricesHistory } from "@/lib/api/polymarket";
@@ -8,6 +8,8 @@ import type { PricePoint } from "@/lib/api/polymarket";
 import type { GammaEvent, GammaMarket, Outcome } from "@/state/types/polymarket";
 import { parseOutcomes } from "@/state/types/polymarket";
 import { chartIntervalAtom } from "@/state/atoms/event-detail";
+import { livePriceByMarketIdAtom } from "@/state/atoms/live-prices";
+import type { MarketLivePrice } from "@/state/atoms/live-prices";
 import { parseJsonArrayString, formatPercent } from "@/lib/utils/format";
 import { LineChart } from "@/components/ui/molecules/LineChart";
 import type { LineSeries } from "@/components/ui/molecules/LineChart";
@@ -44,7 +46,12 @@ const PALETTE = [
 
 type Track = {
   outcome: Outcome;
+  /** CLOB token id — used as the series key and for historical fetches. */
   tokenId: string;
+  /** Market id that owns this token — used to read live-price atoms. */
+  marketId: string;
+  /** Position of this outcome inside its market's `outcomePrices` array. */
+  outcomeIndex: number;
   color: string;
 };
 
@@ -62,6 +69,18 @@ export function PriceChartSection({ event }: { event: GammaEvent }) {
   const [seriesData, setSeriesData] = useState<Record<string, PricePoint[]>>({});
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Combine all per-market live atoms into a single derived atom so we get
+  // one subscription per render of this section, regardless of outcome
+  // count. The array order matches `tracks` so we can zip them together.
+  const liveByTrackAtom = useMemo(
+    () =>
+      atom((get) =>
+        tracks.map((t) => get(livePriceByMarketIdAtom(t.marketId)))
+      ),
+    [tracks]
+  );
+  const liveByTrack = useAtomValue(liveByTrackAtom);
 
   // Fetch all tracked token histories in parallel; cancel on unmount/interval
   // change via the `cancelled` flag (React guarantees cleanup runs first).
@@ -105,21 +124,26 @@ export function PriceChartSection({ event }: { event: GammaEvent }) {
   const series: LineSeries[] = useMemo(
     () =>
       tracks
-        .map((t) => ({
-          id: t.tokenId,
-          label: t.outcome.name,
-          color: t.color,
-          points: seriesData[t.tokenId] ?? [],
-        }))
+        .map((t, i) => {
+          const historical = seriesData[t.tokenId] ?? [];
+          const live = liveByTrack[i];
+          return {
+            id: t.tokenId,
+            label: t.outcome.name,
+            color: t.color,
+            points: appendLivePoint(historical, live, t.outcomeIndex),
+          };
+        })
         // Keep only series that actually have data — prevents empty 0% flatlines
         // that show up while individual fetches fail/timeout.
         .filter((s) => s.points.length > 0),
-    [tracks, seriesData]
+    [tracks, seriesData, liveByTrack]
   );
 
-  // For the big headline figure we use the primary track (first one).
+  // For the big headline figure we use the primary track (first one) and
+  // prefer the live price whenever it's available so the % doesn't lag.
   const primary = tracks[0];
-  const primarySeries = primary ? seriesData[primary.tokenId] ?? [] : [];
+  const primarySeries = primary ? series.find((s) => s.id === primary.tokenId)?.points ?? [] : [];
   const currentP = primarySeries.at(-1)?.p ?? null;
   const startP = primarySeries[0]?.p ?? null;
   const changePct =
@@ -188,25 +212,18 @@ export function PriceChartSection({ event }: { event: GammaEvent }) {
         )}
       </div>
 
-      {!isBinary && tracks.length > 1 ? (
-        <Legend tracks={tracks} seriesData={seriesData} />
-      ) : null}
+      {!isBinary && tracks.length > 1 ? <Legend series={series} tracks={tracks} /> : null}
     </section>
   );
 }
 
-function Legend({
-  tracks,
-  seriesData,
-}: {
-  tracks: Track[];
-  seriesData: Record<string, PricePoint[]>;
-}) {
+function Legend({ series, tracks }: { series: LineSeries[]; tracks: Track[] }) {
+  const byId = new Map(series.map((s) => [s.id, s]));
   return (
     <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2" aria-label="Chart legend">
       {tracks.map((t) => {
-        const points = seriesData[t.tokenId] ?? [];
-        const current = points.at(-1)?.p ?? null;
+        const s = byId.get(t.tokenId);
+        const current = s?.points.at(-1)?.p ?? null;
         return (
           <li key={t.tokenId} className="flex items-center gap-2 text-[13px]">
             <span
@@ -225,6 +242,38 @@ function Legend({
       })}
     </ul>
   );
+}
+
+/**
+ * Merge a historical series with the latest live sample for that outcome.
+ *
+ * Appends a trailing `{ t, p }` point whenever:
+ *   - we actually have a live price for this outcome index, AND
+ *   - the price differs from the last historical sample by at least 0.5¢
+ *     (to avoid rendering dozens of identical "stayed the same" points), OR
+ *   - the live timestamp is newer than the last sample by >= 30 seconds
+ *     (so the chart still advances during quiet periods).
+ *
+ * The returned array is a fresh copy when a point is appended, which keeps
+ * React/Jotai memoization checks honest.
+ */
+function appendLivePoint(
+  historical: PricePoint[],
+  live: MarketLivePrice | null,
+  outcomeIndex: number
+): PricePoint[] {
+  if (!live) return historical;
+  const livePrice = live.outcomePrices[outcomeIndex];
+  if (!Number.isFinite(livePrice)) return historical;
+
+  const last = historical[historical.length - 1];
+  if (!last) return [{ t: live.updatedAt, p: livePrice }];
+
+  const priceMoved = Math.abs(last.p - livePrice) >= 0.005;
+  const timePassed = live.updatedAt - last.t >= 30;
+
+  if (!priceMoved && !timePassed) return historical;
+  return [...historical, { t: live.updatedAt, p: livePrice }];
 }
 
 /* ------------------------------------------------------------------
@@ -261,23 +310,41 @@ function pickTracks(markets: GammaMarket[]): { tracks: Track[]; isBinary: boolea
   // Case 1: a single binary market — classic "Yes/No" event.
   if (markets.length === 1 && firstIsYesNo) {
     const yes = firstOutcomes.find((o) => o.name === "Yes")!;
-    const tokenId = extractTokenIdAt(firstMarket, firstOutcomes.indexOf(yes));
+    const outcomeIndex = firstOutcomes.indexOf(yes);
+    const tokenId = extractTokenIdAt(firstMarket, outcomeIndex);
     if (!tokenId) return { tracks: [], isBinary: true };
 
     return {
-      tracks: [{ outcome: yes, tokenId, color: PALETTE[0] }],
+      tracks: [
+        {
+          outcome: yes,
+          tokenId,
+          marketId: firstMarket.id,
+          outcomeIndex,
+          color: PALETTE[0],
+        },
+      ],
       isBinary: true,
     };
   }
 
+  type Candidate = Omit<Track, "color">;
+
   // Case 2a: one market with N outcomes — rare but supported.
   if (markets.length === 1 && !firstIsYesNo) {
-    const candidates = firstOutcomes
+    const candidates: Candidate[] = firstOutcomes
       .map((o, idx) => {
         const tokenId = extractTokenIdAt(firstMarket, idx);
-        return tokenId ? { outcome: o, tokenId } : null;
+        return tokenId
+          ? {
+              outcome: o,
+              tokenId,
+              marketId: firstMarket.id,
+              outcomeIndex: idx,
+            }
+          : null;
       })
-      .filter((x): x is { outcome: Outcome; tokenId: string } => x !== null);
+      .filter((x): x is Candidate => x !== null);
 
     const top = [...candidates]
       .sort((a, b) => b.outcome.price - a.outcome.price)
@@ -290,7 +357,7 @@ function pickTracks(markets: GammaMarket[]): { tracks: Track[]; isBinary: boolea
   }
 
   // Case 2b: many sibling binary markets, each representing one bucket.
-  const candidates = markets
+  const candidates: Candidate[] = markets
     .map((m) => {
       const outcomes = parseOutcomes(m);
       // "Yes" side is the probability of this bucket being hit.
@@ -305,9 +372,11 @@ function pickTracks(markets: GammaMarket[]): { tracks: Track[]; isBinary: boolea
           price: outcomes[yesIdx].price,
         } satisfies Outcome,
         tokenId,
-      };
+        marketId: m.id,
+        outcomeIndex: yesIdx,
+      } satisfies Candidate;
     })
-    .filter((x): x is { outcome: Outcome; tokenId: string } => x !== null);
+    .filter((x): x is Candidate => x !== null);
 
   const top = [...candidates]
     .sort((a, b) => b.outcome.price - a.outcome.price)
