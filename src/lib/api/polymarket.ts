@@ -10,6 +10,7 @@ export type GetEventsParams = {
   order?: string;
   ascending?: boolean;
   active?: boolean;
+  tag_slug?: string;
 };
 
 export async function getEvents(params: GetEventsParams = {}) {
@@ -20,8 +21,8 @@ export async function getEvents(params: GetEventsParams = {}) {
   url.searchParams.set("ascending", String(params.ascending ?? false));
   if (typeof params.limit === "number") url.searchParams.set("limit", String(params.limit));
   if (typeof params.offset === "number") url.searchParams.set("offset", String(params.offset));
+  if (params.tag_slug) url.searchParams.set("tag_slug", params.tag_slug);
 
-  // Server components can benefit from caching; callers can override if needed.
   return await fetchJson<GammaEvent[]>(url.toString(), {
     next: { revalidate: 30 },
   });

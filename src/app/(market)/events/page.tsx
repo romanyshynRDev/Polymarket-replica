@@ -1,5 +1,5 @@
 import { getMarkets } from "@/lib/api/polymarket";
-import { EventsGrid } from "@/components/features/events/EventsGrid";
+import { EventsContainer } from "@/components/features/events/EventsContainer";
 import { FeaturedMarketsCarousel } from "@/components/features/featured/FeaturedMarketsCarousel";
 import type { GammaEvent, GammaMarket } from "@/state/types/polymarket";
 
@@ -47,7 +47,7 @@ export default async function EventsPage() {
       </div>
 
       <main className="mx-auto w-full max-w-[1350px] px-4 pb-16 pt-6 lg:px-6">
-        <EventsGrid events={events} />
+        <EventsContainer initialEvents={events} />
       </main>
     </div>
   );

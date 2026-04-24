@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { CategoryNav } from "@/components/features/navigation/CategoryNav";
+import { JotaiProvider } from "@/state/providers";
 
 export default function MarketLayout({ children }: { children: React.ReactNode }) {
   return (
+    <JotaiProvider>
     <div data-vaul-drawer-wrapper="" className="bg-(--color-background)">
       <a
         href="#__pm_main"
@@ -130,5 +132,6 @@ export default function MarketLayout({ children }: { children: React.ReactNode }
         {children}
       </main>
     </div>
+    </JotaiProvider>
   );
 }
