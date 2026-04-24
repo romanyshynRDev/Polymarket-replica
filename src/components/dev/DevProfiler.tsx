@@ -1,6 +1,6 @@
 "use client";
 
-import { Profiler, useMemo } from "react";
+import { Profiler, type ProfilerOnRenderCallback, useMemo } from "react";
 
 type Props = {
   id: string;
@@ -17,13 +17,13 @@ export function DevProfiler({ id, children }: Props) {
   const onRender = useMemo(() => {
     if (!enabled) return undefined;
 
-    return (
-      profilerId: string,
-      phase: "mount" | "update",
-      actualDuration: number,
-      baseDuration: number,
-      startTime: number,
-      commitTime: number
+    const cb: ProfilerOnRenderCallback = (
+      profilerId,
+      phase,
+      actualDuration,
+      baseDuration,
+      startTime,
+      commitTime
     ) => {
       // Keep logs compact and easy to compare "before/after".
       // eslint-disable-next-line no-console
@@ -33,6 +33,7 @@ export function DevProfiler({ id, children }: Props) {
         )} commit=${formatMs(commitTime)}`
       );
     };
+    return cb;
   }, [enabled]);
 
   if (!enabled || !onRender) return children;
