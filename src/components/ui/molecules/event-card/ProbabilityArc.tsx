@@ -6,9 +6,19 @@ type ProbabilityArcProps = {
   label: string;
 };
 
+/**
+ * Round to a fixed precision so the string we feed into SVG attributes is
+ * identical between Node.js (SSR) and the browser at hydration time.
+ * `Math.sin` / `Math.cos` are not bit-exact across engines, which causes
+ * React hydration mismatches on paths otherwise.
+ */
+function r4(n: number): number {
+  return Math.round(n * 10000) / 10000;
+}
+
 function toSvg(r: number, mathDeg: number) {
   const a = (mathDeg * Math.PI) / 180;
-  return { x: r * Math.cos(a), y: -r * Math.sin(a) };
+  return { x: r4(r * Math.cos(a)), y: r4(-r * Math.sin(a)) };
 }
 
 function svgArc(r: number, fromDeg: number, toDeg: number) {
@@ -29,7 +39,7 @@ export function ProbabilityArc({ probability, color, label }: ProbabilityArcProp
   const ARC_END = 350;
   const ARC_SPAN = 200;
 
-  const viewBoxH = r + r * Math.sin((10 * Math.PI) / 180);
+  const viewBoxH = r4(r + r * Math.sin((10 * Math.PI) / 180));
 
   const isTiny = pct > 0 && pct < 0.01;
   const percentText = isTiny ? "<1%" : `${Math.round(pct * 100)}%`;

@@ -87,8 +87,11 @@ export function MultiOutcomeContent({ event }: { event: GammaEvent }) {
           )}
         </div>
         <div className="flex min-w-0 flex-1 justify-between gap-4">
-          <div className="min-w-0 w-full flex-1">
-            <Link href={`/events/${event.id}`} className="group relative flex h-fit w-full cursor-pointer">
+          <div className="relative z-10 min-w-0 w-full flex-1">
+            <Link
+              href={`/event/${event.slug}`}
+              className="group relative flex h-fit w-full cursor-pointer"
+            >
               <div className="flex min-h-[36px] flex-col justify-center">
                 <h3
                   className="line-clamp-3 min-w-0 w-fit text-pretty text-[14px] leading-[1.35] text-text-primary decoration-2 group-hover:underline"

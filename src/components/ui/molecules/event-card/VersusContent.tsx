@@ -28,7 +28,10 @@ export function VersusContent({ event }: { event: GammaEvent }) {
 
   return (
     <>
-      <Link href={`/events/${event.id}`} className="flex w-full cursor-pointer flex-col items-center gap-1 px-3">
+      <Link
+        href={`/event/${event.slug}`}
+        className="relative z-10 flex w-full cursor-pointer flex-col items-center gap-1 px-3"
+      >
         {teams.map((team, i) => (
           <div key={i} className="group flex h-9 w-full items-center justify-between">
             <div className="flex w-full items-center gap-2">
@@ -47,14 +50,14 @@ export function VersusContent({ event }: { event: GammaEvent }) {
       </Link>
 
       <div className="flex flex-col justify-end gap-1.5 px-3 pb-2">
-        <div className="flex h-fit items-end justify-between gap-2">
+        <div className="relative z-10 flex h-fit items-end justify-between gap-2">
           {teams.map((team, i) => (
             <Link
               key={i}
-              href={`/events/${event.id}?outcomeIndex=${i}`}
+              href={`/event/${event.slug}?outcomeIndex=${i}`}
               className="group relative inline-flex h-10 min-w-0 flex-1 cursor-pointer items-center justify-center overflow-hidden rounded-sm bg-transparent px-2 py-2 transition duration-150 active:scale-[0.97]"
             >
-              <div className="z-[1] flex min-w-0 items-center gap-x-1.5">
+              <div className="z-1 flex min-w-0 items-center gap-x-1.5">
                 <p className="truncate text-[14px] font-semibold transition group-hover:text-white" style={{ color: team.color }}>
                   {team.name}
                 </p>

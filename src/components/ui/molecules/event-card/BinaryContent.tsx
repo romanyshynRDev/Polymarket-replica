@@ -34,8 +34,11 @@ export function BinaryContent({ event }: { event: GammaEvent }) {
           )}
         </div>
         <div className="flex min-w-0 flex-1 cursor-default justify-between gap-4">
-          <div className="min-w-0 w-full flex-1">
-            <Link href={`/events/${event.id}`} className="group relative flex h-fit w-full cursor-pointer">
+          <div className="relative z-10 min-w-0 w-full flex-1">
+            <Link
+              href={`/event/${event.slug}`}
+              className="group relative flex h-fit w-full cursor-pointer"
+            >
               <div className="flex min-h-[36px] flex-col justify-center">
                 <h3
                   className="line-clamp-3 min-w-0 w-fit text-pretty text-[14px] leading-[1.35] text-text-primary decoration-2 group-hover:underline"
@@ -55,15 +58,15 @@ export function BinaryContent({ event }: { event: GammaEvent }) {
       </div>
 
       <div className="flex flex-col justify-end gap-1.5 px-3 pb-2">
-        <div className="flex h-[62px] items-end justify-between gap-2">
+        <div className="relative z-10 flex h-[62px] items-end justify-between gap-2">
           <Link
-            href={`/events/${event.id}?outcomeIndex=0`}
+            href={`/event/${event.slug}?outcomeIndex=0`}
             className="group inline-flex h-10 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-sm bg-green-500/15 px-2 py-2 text-[14px] font-semibold text-green-600 transition duration-150 hover:bg-green-600 hover:text-white"
           >
             <p className="truncate text-[14px] font-semibold">{firstName}</p>
           </Link>
           <Link
-            href={`/events/${event.id}?outcomeIndex=1`}
+            href={`/event/${event.slug}?outcomeIndex=1`}
             className="group inline-flex h-10 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-sm bg-red-500/9 px-2 py-2 text-[14px] font-semibold text-red-500 transition duration-150 hover:bg-red-500 hover:text-white"
           >
             <p className="truncate text-[14px] font-semibold">{secondName}</p>

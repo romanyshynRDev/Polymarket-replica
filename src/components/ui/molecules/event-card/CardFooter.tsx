@@ -67,7 +67,7 @@ export function CardFooter({ event, variant = "default", gameType, gameTime }: C
   const tag = event.tags?.find((t) => !["esports", "sports"].includes(t.slug?.toLowerCase() ?? ""));
 
   return (
-    <div className="relative flex w-full items-center text-[13px] text-text-secondary">
+    <div className="relative z-10 flex w-full items-center text-[13px] text-text-secondary">
       <div className="flex w-full items-center justify-between gap-2 overflow-visible whitespace-nowrap">
         <div className="flex flex-row items-center gap-1">
           {variant === "live" ? (
