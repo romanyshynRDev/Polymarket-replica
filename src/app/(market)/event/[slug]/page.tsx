@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
@@ -9,6 +8,7 @@ import { LivePriceSubscriber } from "@/components/features/event-detail/LivePric
 import { OutcomesAccordion } from "@/components/features/event-detail/OutcomesAccordion";
 import { PriceChartSection } from "@/components/features/event-detail/PriceChartSection";
 import { RulesContextTabs } from "@/components/features/event-detail/RulesContextTabs";
+import { TradeWidget } from "@/components/features/event-detail/TradeWidget";
 
 export const revalidate = 30;
 
@@ -33,30 +33,27 @@ export default async function EventDetailPage({ params }: EventPageProps) {
   if (!event) notFound();
 
   return (
-    <div className="mx-auto w-full max-w-[938px] px-4 pb-24 pt-4 lg:px-6 lg:pt-6">
-      <nav aria-label="Breadcrumb" className="mb-3">
-        <Link
-          href="/events"
-          className="inline-flex items-center gap-1 text-[13px] text-text-secondary transition hover:text-text-primary"
-        >
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden>
-            <path
-              d="M10 12L6 8l4-4"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          All markets
-        </Link>
-      </nav>
+    <div
+      id="event-detail-container"
+      className="mx-auto w-full max-w-[1350px] px-4 pb-24 pt-4 lg:px-6 lg:pt-6"
+    >
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-6">
+        <div className="min-w-0 w-full lg:w-[min(938px,calc(100vw-24px-24px-340px-24px))] lg:max-w-[938px]">
+          <EventHeader event={event} />
+          <PriceChartSection event={event} />
+          <OutcomesAccordion event={event} />
+          <RulesContextTabs event={event} />
+          <CommentsSection />
+        </div>
 
-      <EventHeader event={event} />
-      <PriceChartSection event={event} />
-      <OutcomesAccordion event={event} />
-      <RulesContextTabs event={event} />
-      <CommentsSection />
+        <aside
+          id="trade-widget"
+          className="hidden w-full shrink-0 lg:block lg:w-[340px] lg:max-w-[340px] lg:sticky lg:top-[116px] lg:self-start"
+          aria-label="Trade"
+        >
+          <TradeWidget event={event} />
+        </aside>
+      </div>
 
       {/*
         Opens a CLOB WebSocket for every tracked outcome token and runs a

@@ -13,17 +13,17 @@
  */
 
 import { useAtom } from "jotai";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import type { GammaEvent } from "@/state/types/polymarket";
 import { selectedCategoryAtom, type CategorySlug } from "@/state/atoms/categories";
+import { pickHotFeaturedEvents } from "@/lib/events/live-grid-featured";
 import { EventsGrid } from "./EventsGrid";
 import { DevProfiler } from "@/components/dev/DevProfiler";
 import { FeaturedLiveTradesSubscriber } from "./FeaturedLiveTradesSubscriber";
 
 /**
- * How many leading cards get the live "trade bubble" treatment — must stay
- * in sync with `EventsGrid`'s `featuredCount` prop so every subscribed
- * market actually has an overlay to render into.
+ * How many hottest eligible binary cards get live trade bubbles + WS — keep
+ * in sync with `EventsGrid`'s `featuredCount` and `FeaturedLiveTradesSubscriber`.
  */
 const FEATURED_COUNT = 3;
 
@@ -48,6 +48,9 @@ export function EventsContainer({ initialEvents }: Props) {
   const [cache, setCache] = useState<Map<CategorySlug, GammaEvent[]>>(() => new Map());
 
   const events = category === null ? initialEvents : (cache.get(category) ?? []);
+
+  const hotFeatured = useMemo(() => pickHotFeaturedEvents(events, FEATURED_COUNT), [events]);
+  const hotFeaturedIds = useMemo(() => new Set(hotFeatured.map((e) => e.id)), [hotFeatured]);
 
   useEffect(() => {
     // `category` is an external input (Jotai atom). Effects are appropriate for:
@@ -75,14 +78,22 @@ export function EventsContainer({ initialEvents }: Props) {
           </div>
         )}
         <DevProfiler id="EventsGrid">
-          <EventsGrid events={events} featuredCount={FEATURED_COUNT} />
+          <EventsGrid
+            events={events}
+            featuredCount={FEATURED_COUNT}
+            featuredEventIds={hotFeaturedIds}
+          />
         </DevProfiler>
         {/*
-          Opens one CLOB socket for the top N cards so their overlays get
-          live trade bubbles. Mounted last — the grid above is already
+          Opens one CLOB socket for the hottest eligible markets so overlays
+          match real trade flow. Mounted last — the grid above is already
           painted by the time this hook runs, so there's no visible delay.
         */}
-        <FeaturedLiveTradesSubscriber events={events} maxEvents={FEATURED_COUNT} />
+        <FeaturedLiveTradesSubscriber
+          events={events}
+          maxEvents={FEATURED_COUNT}
+          streamEvents={hotFeatured}
+        />
       </div>
     </DevProfiler>
   );

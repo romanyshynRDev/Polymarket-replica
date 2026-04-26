@@ -12,9 +12,23 @@ type Props = {
    * implies an active CLOB websocket subscription.
    */
   featuredCount?: number;
+  /**
+   * When non-empty, only these event ids are featured (e.g. hottest by volume).
+   * When empty/omitted, the first `featuredCount` rows in grid order are featured.
+   */
+  featuredEventIds?: Set<string>;
+  /** Override grid column classes (default matches `/events` density). */
+  gridClassName?: string;
 };
 
-export const EventsGrid = memo(function EventsGrid({ events, featuredCount = 3 }: Props) {
+const DEFAULT_GRID = "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
+
+export const EventsGrid = memo(function EventsGrid({
+  events,
+  featuredCount = 3,
+  featuredEventIds,
+  gridClassName,
+}: Props) {
   if (!events.length) {
     return (
       <div className="rounded-xl border border-border bg-neutral-0 p-6 text-[14px] text-text-secondary">
@@ -23,10 +37,13 @@ export const EventsGrid = memo(function EventsGrid({ events, featuredCount = 3 }
     );
   }
 
+  const isFeatured = (eventId: string, index: number) =>
+    featuredEventIds && featuredEventIds.size > 0 ? featuredEventIds.has(eventId) : index < featuredCount;
+
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className={gridClassName ?? DEFAULT_GRID}>
       {events.map((event, i) => (
-        <EventCard key={event.id} event={event} featured={i < featuredCount} />
+        <EventCard key={event.id} event={event} featured={isFeatured(event.id, i)} />
       ))}
     </div>
   );

@@ -18,6 +18,9 @@ const HEARTBEAT_MS = 10_000;
 const INITIAL_BACKOFF_MS = 1_000;
 const MAX_BACKOFF_MS = 30_000;
 
+/** Drop rapid `last_trade_price` bubble emissions per (market, outcome); prices still update every message. */
+const TRADE_BUBBLE_MIN_INTERVAL_MS = 800;
+
 /**
  * Live-price smoothing (low-pass filter).
  *
@@ -105,6 +108,7 @@ export function useLiveClobSocket(subscriptions: ClobSubscription[]) {
     // asset, then EMA-updated on subsequent ticks. Local to the effect so
     // the buffer resets cleanly when we resubscribe to a different event.
     const smoothedByAsset = new Map<string, number>();
+    const lastTradeBubblePushAt = new Map<string, number>();
 
     /**
      * Pull the next displayable price for `assetId`, applying EMA + snap
@@ -217,14 +221,19 @@ export function useLiveClobSocket(subscriptions: ClobSubscription[]) {
               const usd = Math.round(size * price);
               if (usd >= 1) {
                 const now = Date.now();
-                const trade: LiveTrade = {
-                  id: `${now}-${Math.random().toString(36).slice(2, 8)}`,
-                  usd,
-                  outcomeIndex: sub.outcomeIndex,
-                  side,
-                  t: now,
-                };
-                pushLiveTrade(store, sub.marketId, trade);
+                const bubbleKey = `${sub.marketId}:${sub.outcomeIndex}`;
+                const lastBubble = lastTradeBubblePushAt.get(bubbleKey) ?? 0;
+                if (now - lastBubble >= TRADE_BUBBLE_MIN_INTERVAL_MS) {
+                  lastTradeBubblePushAt.set(bubbleKey, now);
+                  const trade: LiveTrade = {
+                    id: `${now}-${Math.random().toString(36).slice(2, 8)}`,
+                    usd,
+                    outcomeIndex: sub.outcomeIndex,
+                    side,
+                    t: now,
+                  };
+                  pushLiveTrade(store, sub.marketId, trade);
+                }
               }
             }
           }

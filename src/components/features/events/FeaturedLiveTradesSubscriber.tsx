@@ -21,17 +21,22 @@ type Props = {
   events: GammaEvent[];
   /** How many of the passed events to actually subscribe to, in order. */
   maxEvents?: number;
+  /**
+   * When set, stream trades for these events (same order, capped by `maxEvents`).
+   * Omit to use the leading slice of `events` (legacy grid order).
+   */
+  streamEvents?: GammaEvent[];
 };
 
 /**
  * Grid-level island that opens a single CLOB socket for the top N events
  * and streams their live trades into `recentTradesByMarketIdAtom`.
  *
- * Purposely subscribes only to each event's *primary* outcome token:
- * - `last_trade_price` comes with a `side` (BUY/SELL), so we can still
- *   animate both directions from a single token feed.
- * - This keeps the active subscription count at `maxEvents` instead of
- *   `maxEvents * outcomes_per_market`, which matters on busy grids.
+ * For each streamed event's first market with two CLOB tokens, subscribes
+ * to **both** outcome assets so `last_trade_price` carries the correct
+ * `outcomeIndex` into `recentTradesByMarketIdAtom` — `TradeBubbleOverlay`
+ * can pin green `+$` / red `-$` bubbles over the left vs right buttons.
+ * Single-token markets still subscribe once.
  *
  * Renders nothing — animations are consumed by `<TradeBubbleOverlay />`
  * rendered inside each featured card.
@@ -39,11 +44,15 @@ type Props = {
 export function FeaturedLiveTradesSubscriber({
   events,
   maxEvents = DEFAULT_MAX_EVENTS,
+  streamEvents,
 }: Props) {
-  const subscriptions = useMemo(
-    () => buildFeaturedSubscriptions(events.slice(0, maxEvents)),
-    [events, maxEvents]
-  );
+  const subscriptions = useMemo(() => {
+    const list =
+      streamEvents && streamEvents.length > 0
+        ? streamEvents.slice(0, maxEvents)
+        : events.slice(0, maxEvents);
+    return buildFeaturedSubscriptions(list);
+  }, [events, maxEvents, streamEvents]);
 
   useLiveClobSocket(subscriptions);
 
@@ -59,6 +68,22 @@ function buildFeaturedSubscriptions(events: GammaEvent[]): ClobSubscription[] {
     const tokenIds = parseJsonArrayString(primary.clobTokenIds).map(String);
     const outcomes = parseJsonArrayString(primary.outcomes).map(String);
     const outcomeCount = outcomes.length;
+
+    if (outcomeCount >= 2 && tokenIds[0] && tokenIds[1]) {
+      subs.push({
+        assetId: tokenIds[0],
+        marketId: primary.id,
+        outcomeIndex: 0,
+        outcomeCount,
+      });
+      subs.push({
+        assetId: tokenIds[1],
+        marketId: primary.id,
+        outcomeIndex: 1,
+        outcomeCount,
+      });
+      continue;
+    }
 
     const assetId = tokenIds[0];
     if (!assetId || outcomeCount === 0) continue;

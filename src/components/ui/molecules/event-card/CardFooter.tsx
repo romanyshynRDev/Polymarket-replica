@@ -44,14 +44,15 @@ function BookmarkIcon() {
   );
 }
 
+/** Polymarket-style: solid dot + softly breathing halo (see `.live-dot-halo` in globals.css). */
 function LiveIndicator() {
   return (
     <div className="relative ml-1 flex h-5 items-center gap-1.5">
-      <div className="relative flex items-center justify-center">
-        <div className="relative z-10 size-[7px] rounded-full bg-red-500" />
-        <div className="absolute -inset-px size-[9px] animate-ping rounded-full bg-red-500 opacity-75" />
-      </div>
-      <p className="text-[12px] uppercase leading-none text-red-500">Live</p>
+      <span className="relative inline-flex size-[11px] shrink-0 items-center justify-center overflow-visible" aria-hidden>
+        <span className="live-dot-halo absolute inset-0 rounded-full bg-red-500/40" />
+        <span className="live-dot-core relative z-10 size-[5px] rounded-full bg-red-600" />
+      </span>
+      <span className="text-[12px] font-semibold uppercase leading-none tracking-wide text-red-600">LIVE</span>
     </div>
   );
 }

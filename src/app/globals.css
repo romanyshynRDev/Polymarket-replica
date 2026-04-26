@@ -427,19 +427,18 @@ body {
   height: 0;
 }
 
-/* Rise-and-fade animation for live-trade bubbles on featured cards.
-   The bubble starts 6px above its anchored position, rises ~48px and
-   fades out over ~1.6s. Transform + opacity are animated only so the
-   browser can keep this on the compositor (no layout thrash). */
+/* Rise-and-fade for live-trade bubbles: linear motion avoids ease “plateaus”
+   that look like a freeze; opacity fades in/out quickly. ~2.5s — sync with
+   BUBBLE_LIFETIME_MS in TradeBubbleOverlay. */
 @keyframes trade-bubble-rise {
   0% {
-    transform: translateY(6px);
+    transform: translateY(8px);
     opacity: 0;
   }
-  15% {
+  8% {
     opacity: 1;
   }
-  80% {
+  78% {
     opacity: 1;
   }
   100% {
@@ -449,8 +448,7 @@ body {
 }
 
 .trade-bubble {
-  animation: trade-bubble-rise 1.6s ease-out forwards;
-  will-change: transform, opacity;
+  animation: trade-bubble-rise 2.5s linear forwards;
   pointer-events: none;
   text-shadow: 0 0 2px var(--color-neutral-0);
 }
@@ -459,5 +457,56 @@ body {
   .trade-bubble {
     animation-duration: 0.001ms;
     opacity: 0;
+  }
+}
+
+/* Card footer “LIVE” — halo + core pulse (noticeable but not harsh). */
+@keyframes live-dot-halo-soft {
+  0%,
+  100% {
+    opacity: 0.16;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes live-dot-core-soft {
+  0%,
+  100% {
+    opacity: 0.88;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+.live-dot-halo {
+  animation: live-dot-halo-soft 2s ease-in-out infinite;
+}
+
+.live-dot-core {
+  animation: live-dot-core-soft 2s ease-in-out infinite;
+  animation-delay: 0.12s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot-halo,
+  .live-dot-core {
+    animation: none;
+  }
+
+  .live-dot-halo {
+    opacity: 0.34;
+    transform: none;
+  }
+
+  .live-dot-core {
+    opacity: 1;
+    transform: none;
   }
 }

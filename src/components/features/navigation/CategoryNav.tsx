@@ -13,13 +13,14 @@
  */
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
 import { useAtom } from "jotai";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { selectedCategoryAtom, type CategorySlug } from "@/state/atoms/categories";
 
 const NAV_ITEM_BASE =
-  "inline-flex cursor-pointer h-full items-center justify-center whitespace-nowrap rounded-md px-2.5 py-1 text-[14px] font-semibold ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:text-text gap-1.5";
+  "inline-flex cursor-pointer h-full items-center justify-center whitespace-nowrap rounded-md px-2.5 py-1 text-[14px] font-semibold ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 gap-1.5 transition-colors";
 
 const PRE_DIVIDER_ITEMS: { slug: CategorySlug; label: string }[] = [
   { slug: "breaking", label: "Breaking" },
@@ -219,7 +220,7 @@ function CategoryNavMore() {
         id={menuId}
         role="menu"
         aria-orientation="vertical"
-        className="fixed z-[100] min-w-[220px] rounded-xl border border-neutral-100 bg-neutral-25 py-1 shadow-lg shadow-black/20 dark:shadow-black/40"
+        className="fixed z-100 min-w-[220px] rounded-xl border border-neutral-100 bg-neutral-25 py-1 shadow-lg shadow-black/20 dark:shadow-black/40"
         style={{ top: pos.top, left: pos.left, width: MENU_WIDTH }}
         onMouseEnter={openMenu}
         onMouseLeave={scheduleClose}
@@ -280,6 +281,69 @@ function CategoryNavMore() {
   );
 }
 
+function TrendingNavLink({
+  label,
+  category,
+  setCategory,
+}: {
+  label: string;
+  category: CategorySlug;
+  setCategory: (slug: CategorySlug) => void;
+}) {
+  const pathname = usePathname();
+  const active =
+    category === null && (pathname === "/" || pathname === "/events");
+
+  return (
+    <Link
+      href="/"
+      onClick={() => setCategory(null)}
+      className={`${NAV_ITEM_BASE} ${
+        active ? "text-text tracking-[-0.005em]" : "text-text-secondary hover:text-text"
+      }`}
+      aria-current={active ? "page" : undefined}
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" aria-hidden>
+        <path
+          d="M1.75,12.25l3.646-3.646c.195-.195,.512-.195,.707,0l3.293,3.293c.195,.195,.512,.195,.707,0l6.146-6.146"
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="1.5"
+          data-color="color-2"
+        />
+        <polyline
+          points="11.25 5.75 16.25 5.75 16.25 10.75"
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="1.5"
+        />
+      </svg>
+      <span>{label}</span>
+    </Link>
+  );
+}
+
+function CryptoNavLink({ label }: { label: string }) {
+  const pathname = usePathname();
+  const active = pathname === "/crypto" || pathname.startsWith("/crypto/");
+
+  return (
+    <Link
+      href="/crypto"
+      className={`${NAV_ITEM_BASE} ${
+        active ? "text-text tracking-[-0.005em]" : "text-text-secondary hover:text-text"
+      }`}
+      aria-current={active ? "page" : undefined}
+    >
+      <span>{label}</span>
+    </Link>
+  );
+}
+
 function NavItem({
   slug,
   label,
@@ -296,7 +360,11 @@ function NavItem({
   return (
     <button
       type="button"
-      className={`${NAV_ITEM_BASE} ${active ? "text-text tracking-[-0.005em]" : "text-text-secondary"}`}
+      className={`${NAV_ITEM_BASE} ${
+        active
+          ? "text-text tracking-[-0.005em]"
+          : "text-text-secondary hover:text-text"
+      }`}
       aria-current={active ? "page" : undefined}
       onClick={() => onClick(slug)}
     >
@@ -310,31 +378,11 @@ export function CategoryNav() {
   const [category, setCategory] = useAtom(selectedCategoryAtom);
 
   return (
-    <div className="mx-auto flex w-full min-w-0 max-w-[1350px] px-4 lg:px-6">
+    <div className="mx-auto flex w-full min-w-0 max-w-[1350px] overflow-x-auto px-4 lg:px-6">
       <div className="relative w-full">
-        <div className="pointer-events-none absolute bottom-1 left-0 top-1 z-[2] w-8 bg-gradient-to-r from-background to-transparent opacity-0 transition-opacity duration-200 md:w-16" />
+        <div className="pointer-events-none absolute bottom-1 left-0 top-1 z-2 w-8 bg-linear-to-r from-background to-transparent opacity-0 transition-opacity duration-200 md:w-16" />
         <div className="no-scrollbar flex h-12 w-full min-w-0 snap-x snap-mandatory items-center overflow-x-auto scroll-px-3 pl-0">
-          <NavItem slug={null} label="Trending" active={category === null} onClick={setCategory}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18">
-              <path
-                d="M1.75,12.25l3.646-3.646c.195-.195,.512-.195,.707,0l3.293,3.293c.195,.195,.512,.195,.707,0l6.146-6.146"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1.5"
-                data-color="color-2"
-              />
-              <polyline
-                points="11.25 5.75 16.25 5.75 16.25 10.75"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1.5"
-              />
-            </svg>
-          </NavItem>
+          <TrendingNavLink label="Trending" category={category} setCategory={setCategory} />
 
           {PRE_DIVIDER_ITEMS.map(({ slug, label }) => (
             <NavItem key={slug} slug={slug} label={label} active={category === slug} onClick={setCategory} />
@@ -342,13 +390,17 @@ export function CategoryNav() {
 
           <div className="mx-2 hidden h-3.5 w-0.5 shrink-0 rounded-full bg-neutral-100 lg:flex" />
 
-          {CATEGORY_ITEMS.map(({ slug, label }) => (
-            <NavItem key={slug} slug={slug} label={label} active={category === slug} onClick={setCategory} />
-          ))}
+          {CATEGORY_ITEMS.map(({ slug, label }) =>
+            slug === "crypto" ? (
+              <CryptoNavLink key={slug} label={label} />
+            ) : (
+              <NavItem key={slug} slug={slug} label={label} active={category === slug} onClick={setCategory} />
+            )
+          )}
 
           <CategoryNavMore />
         </div>
-        <div className="pointer-events-none absolute bottom-1 right-0 top-1 z-[2] w-8 bg-gradient-to-l from-background to-transparent opacity-0 transition-opacity duration-200 md:w-16" />
+        <div className="pointer-events-none absolute bottom-1 right-0 top-1 z-2 w-8 bg-linear-to-l from-background to-transparent opacity-0 transition-opacity duration-200 md:w-16" />
       </div>
     </div>
   );

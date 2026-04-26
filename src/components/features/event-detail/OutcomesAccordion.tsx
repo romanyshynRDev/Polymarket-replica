@@ -124,6 +124,7 @@ const MarketAccordionRow = memo(function MarketAccordionRow({
             onToggle={
               isPrimaryRow ? () => setExpandedId(isExpanded ? null : market.id) : undefined
             }
+            showRowDivider={i > 0}
           />
         );
       })}
@@ -141,6 +142,8 @@ type OutcomeRowProps = {
   volume?: number;
   isExpanded: boolean;
   onToggle?: () => void;
+  /** When several outcomes share one market, draw a divider above this row. */
+  showRowDivider?: boolean;
 };
 
 function OutcomeRow({
@@ -151,29 +154,35 @@ function OutcomeRow({
   volume,
   isExpanded,
   onToggle,
+  showRowDivider = false,
 }: OutcomeRowProps) {
   const yesCents = Math.round(yesPrice * 100);
   const noCents = Math.round(noPrice * 100);
 
   return (
-    <div className="flex items-center gap-3 px-4 py-3">
-      {/* Clickable label area — keeps the chevron toggle accessible. */}
+    <div
+      className={[
+        "flex min-h-[52px] items-center gap-3 px-4 py-2.5 sm:gap-3",
+        showRowDivider ? "border-t border-border" : "",
+      ].join(" ")}
+    >
+      {/* Label + icon (toggle). Percent sits in its own column so Buy buttons stay aligned across rows. */}
       <button
         type="button"
         onClick={onToggle}
         disabled={!onToggle}
         aria-expanded={onToggle ? isExpanded : undefined}
-        className="group flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left disabled:cursor-default"
+        className="group flex min-h-0 min-w-0 flex-1 cursor-pointer items-center gap-3 text-left disabled:cursor-default"
       >
         {icon ? (
-          <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-sm bg-neutral-50">
+          <div className="relative h-9 w-9 shrink-0 self-center overflow-hidden rounded-sm bg-neutral-50">
             <Image src={icon} alt="" fill sizes="36px" className="object-cover" />
           </div>
         ) : (
-          <span className="h-9 w-9 shrink-0" aria-hidden />
+          <span className="h-9 w-9 shrink-0 self-center" aria-hidden />
         )}
 
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 self-center">
           <p
             className="truncate text-[15px] text-text-primary group-hover:underline"
             style={{ fontWeight: 540 }}
@@ -187,16 +196,16 @@ function OutcomeRow({
             </p>
           ) : null}
         </div>
-
-        <span
-          className="hidden shrink-0 text-[20px] font-semibold tabular-nums text-text-primary sm:block"
-          style={{ fontVariantNumeric: "tabular-nums" }}
-        >
-          {formatPercent(yesPrice)}
-        </span>
       </button>
 
-      <div className="flex shrink-0 items-center gap-2">
+      <span
+        className="hidden w-14 shrink-0 self-center text-right text-[20px] font-semibold tabular-nums text-text-primary sm:block"
+        style={{ fontVariantNumeric: "tabular-nums" }}
+      >
+        {formatPercent(yesPrice)}
+      </span>
+
+      <div className="flex shrink-0 items-center gap-2 self-center">
         <BuyButton side="yes" cents={yesCents} />
         <BuyButton side="no" cents={noCents} />
         {onToggle ? (
@@ -205,7 +214,7 @@ function OutcomeRow({
             onClick={onToggle}
             aria-label={isExpanded ? "Collapse" : "Expand"}
             aria-expanded={isExpanded}
-            className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-md text-text-tertiary transition hover:bg-neutral-50 hover:text-text-primary sm:inline-flex"
+            className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-md text-text-tertiary transition hover:bg-neutral-50 hover:text-text-primary sm:inline-flex"
           >
             <svg
               width="14"
@@ -238,7 +247,7 @@ function BuyButton({ side, cents }: { side: "yes" | "no"; cents: number }) {
     <button
       type="button"
       className={[
-        "group/btn inline-flex h-10 min-w-[112px] cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 text-[13px] font-semibold transition duration-150",
+        "group/btn inline-flex h-10 w-[118px] shrink-0 cursor-pointer items-center justify-center gap-1 rounded-md px-2 text-[13px] font-semibold transition duration-150",
         isYes
           ? "bg-green-500/12 text-green-700 hover:bg-green-500 hover:text-white dark:text-green-500"
           : "bg-red-500/10 text-red-600 hover:bg-red-500 hover:text-white dark:text-red-500",

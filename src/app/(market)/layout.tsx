@@ -70,7 +70,7 @@ export default function MarketLayout({ children }: { children: React.ReactNode }
                 </div>
                 <kbd className="hidden lg:block text-text-tertiary pointer-events-none absolute top-1/2 right-4 -translate-y-1/2">/</kbd>
                 <input
-                  className="flex h-10 w-full rounded-md px-3 py-1 text-sm autofill:!bg-transparent text-text file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 bg-input-filled-bg hover:bg-input-filled-bg-hover focus-visible:hover:bg-input-filled-bg focus-visible:bg-input-bg-surface-active ring-brand-500/70 transition-[box-shadow] duration-200 placeholder:text-text-secondary focus-visible:ring-0 ring-0 pl-11 max-lg:text-[16px]! border border-transparent"
+                  className="flex h-10 w-full rounded-md border border-neutral-100 bg-input-filled-bg px-3 py-1 pl-11 text-sm text-text autofill:bg-transparent! transition-shadow duration-200 placeholder:text-text-secondary hover:bg-input-filled-bg-hover hover:border-neutral-200 focus-visible:bg-input-bg-surface-active focus-visible:outline-none focus-visible:ring-0 focus-visible:border-neutral-200 disabled:cursor-not-allowed disabled:opacity-50 max-lg:text-[16px]!"
                   autoComplete="off"
                   id="search-input"
                   placeholder="Search polymarkets..."
@@ -80,7 +80,7 @@ export default function MarketLayout({ children }: { children: React.ReactNode }
               <div className="fresnel-container fresnel-lessThan-lg fresnel-_r_g_ contents" />
             </form>
 
-            <button className="inline-flex items-center cursor-pointer active:scale-[97%] transition duration-150 justify-center whitespace-nowrap rounded-sm text-body-base font-semibold focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 text-button-link-text hover:text-button-link-text-hover p-0 h-9 px-4 py-2 ml-2 gap-2">
+            <button className="inline-flex items-center cursor-pointer active:scale-[97%] transition duration-150 justify-center whitespace-nowrap rounded-sm text-[14px] font-semibold focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 text-brand-500 hover:text-brand-600 p-0 h-9 px-4 py-2 ml-2 gap-2">
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 18 18">
                 <path d="M9 1C4.5889 1 1 4.5889 1 9C1 13.4111 4.5889 17 9 17C13.4111 17 17 13.4111 17 9C17 4.5889 13.4111 1 9 1ZM9.75 12.75C9.75 13.1641 9.4141 13.5 9 13.5C8.5859 13.5 8.25 13.1641 8.25 12.75V9.5H7.75C7.3359 9.5 7 9.1641 7 8.75C7 8.3359 7.3359 8 7.75 8H8.5C9.1895 8 9.75 8.5605 9.75 9.25V12.75ZM9 6.75C8.448 6.75 8 6.301 8 5.75C8 5.199 8.448 4.75 9 4.75C9.552 4.75 10 5.199 10 5.75C10 6.301 9.552 6.75 9 6.75Z" fill="currentColor" />
               </svg>
@@ -92,10 +92,10 @@ export default function MarketLayout({ children }: { children: React.ReactNode }
             <div className="flex items-center gap-x-2 min-w-0 ml-auto">
               <div className="flex items-center gap-x-2 min-w-0">
                 <div className="flex items-center gap-x-1.5 min-w-0 md:min-w-fit">
-                  <button className="inline-flex items-center cursor-pointer active:scale-[97%] transition duration-150 justify-center gap-2 whitespace-nowrap rounded-sm text-body-base font-semibold focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 bg-button-ghost-bg hover:bg-button-ghost-bg-hover h-9 px-4 py-2 text-text-brand shrink min-w-0 md:shrink-0 md:min-w-fit">
+                  <button className="inline-flex items-center cursor-pointer active:scale-[97%] transition duration-150 justify-center gap-2 whitespace-nowrap rounded-sm text-[14px] font-semibold focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 bg-button-ghost-bg hover:bg-button-ghost-bg-hover h-9 px-4 py-2 text-brand-500 hover:text-brand-600 shrink min-w-0 md:shrink-0 md:min-w-fit">
                     <span className="truncate md:text-clip md:overflow-visible md:whitespace-normal">Log In</span>
                   </button>
-                  <button className="inline-flex items-center cursor-pointer active:scale-[97%] transition duration-150 justify-center gap-2 whitespace-nowrap rounded-sm text-body-base font-semibold focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 bg-button-primary-bg text-button-primary-text hover:bg-button-primary-bg-hover h-9 px-4 py-2 shrink min-w-0 md:shrink-0 md:min-w-fit">
+                  <button className="inline-flex items-center cursor-pointer active:scale-[97%] transition duration-150 justify-center gap-2 whitespace-nowrap rounded-sm text-[14px] font-semibold focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 bg-brand-500 text-white hover:bg-brand-600 border border-brand-500 h-9 px-4 py-2 shrink min-w-0 md:shrink-0 md:min-w-fit">
                     <span className="truncate md:text-clip md:overflow-visible md:whitespace-normal">Sign Up</span>
                   </button>
                 </div>

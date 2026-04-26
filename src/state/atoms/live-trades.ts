@@ -17,15 +17,14 @@ export type LiveTrade = {
    * For a binary Yes/No market 0 = Yes, 1 = No; for Up/Down it's 0 = Up.
    */
   outcomeIndex: number;
-  /** "BUY" or "SELL" of `outcomeIndex`. "BUY" = bullish on that outcome. */
+  /** "BUY" or "SELL" of `outcomeIndex` (used by chart / pricing; binary card bubbles key off `outcomeIndex`). */
   side: "BUY" | "SELL";
   /** Wall-clock time (ms) — lets consumers expire stale trades. */
   t: number;
 };
 
-/** How many trades we keep per market. Enough to feed the rise-and-fade
- *  animation without letting the buffer grow unbounded on busy markets. */
-const MAX_TRADES_PER_MARKET = 12;
+/** How many trades we keep per market. Enough to feed several concurrent bubbles. */
+const MAX_TRADES_PER_MARKET = 24;
 
 /**
  * Per-market ring buffer of the most recent live trades.
