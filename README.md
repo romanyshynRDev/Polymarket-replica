@@ -99,7 +99,7 @@ The project **supports a dark (black) theme**:
 
 ---
 
-## Evaluation criteria mapping (from the PDF)
+## Evaluation criteria mapping
 
 | Criterion | How the repo addresses it |
 | --------- | --------------------------- |
