@@ -70,7 +70,7 @@ The project **supports a dark (black) theme**:
 
 ---
 
-## Implemented features (mapped to the PDF)
+## Implemented features 
 
 - **(1) Main page — events grid**: `/` (featured + grid)
 - **(2) Category navigation**: `Crypto / Sports / Politics` in the top nav + filtering
