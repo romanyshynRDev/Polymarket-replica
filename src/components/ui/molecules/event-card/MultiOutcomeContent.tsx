@@ -113,14 +113,16 @@ export function MultiOutcomeContent({ event }: { event: GammaEvent }) {
                 <div className="flex w-full shrink-0 items-center justify-between gap-4">
                   <div className="flex min-w-0 flex-1 items-center gap-2">
                     <div className="min-w-0 text-[14px] text-text-primary" style={{ fontWeight: 440 }}>
-                      <span className="group block min-w-0">
+                      <span className="group block min-w-0 cursor-pointer">
                         <p className="line-clamp-1 break-all group-hover:underline">{row.label}</p>
                       </span>
                     </div>
                   </div>
                   <div className="shrink-0">
                     <div className="flex items-center justify-end gap-1">
-                      <p className="mr-1 text-[15px] font-semibold text-text-primary">{formatPercent(row.yesPrice)}</p>
+                      <p className="mr-1 cursor-pointer text-[15px] font-semibold text-text-primary">
+                        {formatPercent(row.yesPrice)}
+                      </p>
                       <YesButton percent={formatPercent(row.yesPrice)} />
                       <NoButton percent={formatPercent(row.noPrice)} />
                     </div>

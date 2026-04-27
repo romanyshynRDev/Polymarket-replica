@@ -1,7 +1,7 @@
 import type { GammaEvent, GammaMarket } from "@/state/types/polymarket";
 import { getMarkets } from "@/lib/api/polymarket";
 import MarketLayout from "./(market)/layout";
-import { EventsContainer } from "@/components/features/events/EventsContainer";
+import { HomeMarketsWithMore } from "@/components/features/home/HomeMarketsWithMore";
 import { HomeFeaturedCarousel } from "@/components/features/home/HomeFeaturedCarousel";
 import { HomeBreakingNews } from "@/components/features/home/HomeBreakingNews";
 import { HomeHotTopics } from "@/components/features/home/HomeHotTopics";
@@ -50,7 +50,7 @@ async function HomePage() {
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-[16px] font-semibold text-text-primary">All markets</h2>
           </div>
-          <EventsContainer initialEvents={initialEvents} />
+          <HomeMarketsWithMore allEvents={initialEvents} />
         </main>
       </div>
     </MarketLayout>
